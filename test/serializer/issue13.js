@@ -1,14 +1,6 @@
-import {
-    PrivateKey,
-    PublicKey,
-    Address,
-    Serializer,
-    ops,
-    types
-} from "../../lib";
-// import { Apis } from 'bitsharesjs-ws';
-import {Apis, ChainConfig} from "bitsharesjs-ws";
+import ops from "../../lib/serializer/src/operations";
 import assert from "assert";
+import {Apis} from "bitsharesjs-ws";
 
 describe("issue13", function() {
     after(function() {

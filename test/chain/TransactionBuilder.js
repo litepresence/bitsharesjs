@@ -1,6 +1,6 @@
 import assert from "assert";
 import {Apis} from "bitsharesjs-ws";
-import {TransactionBuilder, ops, hash} from "../../lib";
+import {TransactionBuilder, hash} from "../../lib";
 
 describe("TransactionBuilder", () => {
     // Connect once for all tests

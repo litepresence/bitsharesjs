@@ -1,9 +1,6 @@
 import {Aes, PrivateKey, PublicKey, Signature, hash, key} from "../../lib";
 import assert from "assert";
-import {Long} from "bytebuffer";
 import {ChainConfig} from "bitsharesjs-ws";
-
-import secureRandom from "secure-random";
 
 import dictionary from "./dictionary";
 
@@ -67,7 +64,6 @@ describe("ECC", function() {
         it("binary_encryption", function() {
             var sender = PrivateKey.fromSeed("1");
             var receiver = PrivateKey.fromSeed("2");
-            var S = sender.get_shared_secret(receiver.toPublicKey());
             var nonce = "289662526069530675";
 
             var ciphertext = Aes.encrypt_with_checksum(

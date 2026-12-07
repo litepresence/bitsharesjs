@@ -1,20 +1,30 @@
 {
-    "parser": "babel-eslint",
+    "parser": "@babel/eslint-parser",
+    "parserOptions": {
+        "babelOptions": {
+            "presets": [
+                [
+                    "./tools/es2015Preset",
+                    { "loose": true, "modules": "commonjs" }
+                ]
+            ]
+        },
+        "ecmaFeatures": {
+            "blockBindings": true,
+            "forOf": true
+        },
+        "sourceType": "module"
+    },
     "env": {
         "browser": true,
         "node": true,
         "es6": true
     },
-    "parserOptions": {
-        "ecmaFeatures": {
-            "blockBindings": true,
-            "forOf": true
-        }
-    },
+    "ignorePatterns": ["lib/serializer/src/operations.js"],
     "rules": {
-        "no-unused-vars": ["error", { "vars": "all", "args": "after-used" }],
+        "no-unused-vars": ["error", { "vars": "all", "args": "after-used", "ignoreRestSiblings": true, "varsIgnorePattern": "^_", "argsIgnorePattern": "^_" }],
         "comma-dangle": 0,
-        "indent": ["error", 4, {SwitchCase: 1}],
+        "indent": ["error", 4, { "SwitchCase": 1 }],
         "quotes": [2, "double", "avoid-escape"],
         "semi": [2, "always"],
         "camelcase": [0],

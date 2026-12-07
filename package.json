@@ -7,7 +7,10 @@
         "crypto": false
     },
     "scripts": {
-        "test": "cross-env BABEL_ENV=test mocha --require @babel/register --recursive",
+        "test": "cross-env BABEL_ENV=test NODE_OPTIONS=--no-experimental-detect-module mocha --require @babel/register --recursive",
+        "test:ci": "npm test",
+        "lint": "eslint lib test",
+        "lint:fix": "eslint lib test --fix",
         "test:chain": "cross-env BABEL_ENV=test mocha --require @babel/register ./test/chain --recursive --watch",
         "test:trxbuilder": "cross-env BABEL_ENV=test mocha --require @babel/register ./test/chain/TransactionBuilder.js --watch",
         "test:ecc": "cross-env BABEL_ENV=test mocha --require @babel/register ./test/ecc --recursive --watch",
@@ -84,6 +87,8 @@
         "babel-preset-minify": "^0.5.1",
         "browserify": "^17.0.0",
         "cross-env": "^7.0.3",
+        "eslint": "^8.57.0",
+        "@babel/eslint-parser": "^7.25.0",
         "mocha": "^9.1.3",
         "prettier": "^2.5.1",
         "pretty-quick": "^3.1.3",

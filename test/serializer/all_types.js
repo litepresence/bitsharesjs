@@ -1,6 +1,5 @@
 import {
     PrivateKey,
-    PublicKey,
     Address,
     Serializer,
     ops,
@@ -22,7 +21,7 @@ var {
     fixed_array,
     protocol_id_type,
     object_id_type,
-    vote_id,
+    // vote_id,
     // future_extensions,
     static_variant,
     map,
@@ -39,10 +38,10 @@ var {asset, account_name_eq_lit_predicate} = ops;
 // Must stay in sync with allTypes below.
 
 let extType = extension([{
-    name: 'f1',
+    name: "f1",
     type: uint16
 }, {
-    name: 'f2',
+    name: "f2",
     type: string
 }]);
 let AllTypes = new Serializer("all_types", {

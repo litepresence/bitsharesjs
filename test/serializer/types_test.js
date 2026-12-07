@@ -5,8 +5,7 @@ import assert from "assert";
 import p from "../../lib/serializer/src/precision";
 import th from "./test_helper";
 
-import {is} from "immutable";
-import {PublicKey, PrivateKey, types} from "../../lib";
+import {types} from "../../lib";
 import {ChainConfig} from "bitsharesjs-ws";
 
 describe("types", function() {
@@ -136,12 +135,9 @@ describe("types", function() {
     });
 
     return it("precision number long", function() {
-        var _precision;
         assert.equal(
             Long.MAX_VALUE.toString(),
-            p
-                .to_bigint64(Long.MAX_VALUE.toString(), (_precision = 0))
-                .toString(),
+            p.to_bigint64(Long.MAX_VALUE.toString(), 0).toString(),
             "to_bigint64 MAX_VALUE mismatch"
         );
 
@@ -153,14 +149,14 @@ describe("types", function() {
         // Long.MAX_VALUE.toString() +1 = 18446744073709551616
 
         overflow(function() {
-            return p.to_bigint64("18446744073709551616", (_precision = 0));
+            return p.to_bigint64("18446744073709551616", 0);
         });
 
         assert.equal("0", p.to_string64(Long.ZERO, 0));
         assert.equal("00", p.to_string64(Long.ZERO, 1));
 
         overflow(function() {
-            return p.to_bigint64("184467440737095516155", (_precision = 1));
+            return p.to_bigint64("184467440737095516155", 1);
         });
     });
 });

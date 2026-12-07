@@ -1,4 +1,4 @@
-import assert, { doesNotMatch } from "assert";
+import assert from "assert";
 import {Apis, ChainConfig} from "bitsharesjs-ws";
 import {ChainStore} from "../../lib";
 // var objs = require("./testObjects.json");

@@ -1,0 +1,73 @@
+import {brainKeyPq} from "../../lib/ecc";
+import assert from "assert";
+
+describe("PQ brainkey derivation (WP-J2 AX-J2, BSIP-138)", function() {
+    const brainkey = Buffer.from(
+        "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+        "utf8"
+    );
+    const chainId = Buffer.from("4018d7844c78f6a6c94c66a99c061194030a27816f585a9d3d8a39c6e5950d1d", "hex");
+
+    it("deriveRoleInfo builds BTS-PQ-v1 || varuint(index) || role", function() {
+        const info0 = brainKeyPq.deriveRoleInfo(0, "owner");
+        assert.equal(info0.slice(0, 9).toString("ascii"), "BTS-PQ-v1");
+        assert.equal(info0[9], 0, "varuint(0) = 0x00");
+        assert.equal(info0.slice(10).toString("ascii"), "owner");
+
+        const info300 = brainKeyPq.deriveRoleInfo(300, "active");
+        // 300 = 0xAC 0x02 in LEB128 (0xAC | 0x80, then 0x02)
+        assert.equal(info300[9], 0xac, "varuint(300) first byte 0xac");
+        assert.equal(info300[10], 0x02, "varuint(300) second byte 0x02");
+        assert.equal(info300.slice(11).toString("ascii"), "active");
+    });
+
+    it("rejects invalid role", function() {
+        assert.throws(() => brainKeyPq.deriveRoleInfo(0, "not-a-role"));
+    });
+
+    it("derivePqSeeds returns 32-byte ML-DSA seed and 64-byte ML-KEM seed", function() {
+        const seeds = brainKeyPq.derivePqSeeds(brainkey, chainId, 0, "owner");
+        assert.equal(seeds.mldsaSeed.length, 32, "ML-DSA-87 seed must be 32 bytes");
+        assert.equal(seeds.mlkemSeed.length, 64, "ML-KEM-1024 seed must be 64 bytes");
+    });
+
+    it("derivePqSeeds is deterministic", function() {
+        const a = brainKeyPq.derivePqSeeds(brainkey, chainId, 0, "owner");
+        const b = brainKeyPq.derivePqSeeds(brainkey, chainId, 0, "owner");
+        assert.deepEqual(a.mldsaSeed, b.mldsaSeed);
+        assert.deepEqual(a.mlkemSeed, b.mlkemSeed);
+    });
+
+    it("role separation: different roles yield different seeds", function() {
+        const owner = brainKeyPq.derivePqSeeds(brainkey, chainId, 0, "owner");
+        const active = brainKeyPq.derivePqSeeds(brainkey, chainId, 0, "active");
+        const memo = brainKeyPq.derivePqSeeds(brainkey, chainId, 0, "memo");
+        assert.notDeepEqual(owner.mldsaSeed, active.mldsaSeed);
+        assert.notDeepEqual(active.mldsaSeed, memo.mldsaSeed);
+        assert.notDeepEqual(owner.mlkemSeed, memo.mlkemSeed);
+    });
+
+    it("account separation: different indices yield different seeds", function() {
+        const a0 = brainKeyPq.derivePqSeeds(brainkey, chainId, 0, "owner");
+        const a1 = brainKeyPq.derivePqSeeds(brainkey, chainId, 1, "owner");
+        assert.notDeepEqual(a0.mldsaSeed, a1.mldsaSeed);
+    });
+
+    it("chain binding: different chain IDs yield different seeds", function() {
+        const otherChain = Buffer.alloc(32, 0x01);
+        const a = brainKeyPq.derivePqSeeds(brainkey, chainId, 0, "owner");
+        const b = brainKeyPq.derivePqSeeds(brainkey, otherChain, 0, "owner");
+        assert.notDeepEqual(a.mldsaSeed, b.mldsaSeed);
+    });
+
+    it("encodeVaruint matches LEB128", function() {
+        assert.deepEqual(brainKeyPq.encodeVaruint(0), Buffer.from([0x00]));
+        assert.deepEqual(brainKeyPq.encodeVaruint(127), Buffer.from([0x7f]));
+        assert.deepEqual(brainKeyPq.encodeVaruint(128), Buffer.from([0x80, 0x01]));
+        assert.deepEqual(brainKeyPq.encodeVaruint(300), Buffer.from([0xac, 0x02]));
+    });
+
+    it("rejects negative account_index", function() {
+        assert.throws(() => brainKeyPq.encodeVaruint(-1));
+    });
+});

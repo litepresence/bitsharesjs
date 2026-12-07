@@ -171,6 +171,59 @@ export namespace key {
     function addresses(pubkey: string, address_prefix?: string): string[];
 }
 
+/* ---------------- Post-quantum (WP-J2) ---------------- */
+
+export namespace pq {
+    /** Policy tier: 'verification' (default) or 'high-value'. */
+    const POLICY_TIER_DEFAULT: "verification";
+    function getPolicyTier(): string;
+    function setPolicyTier(tier: string): void;
+    /** ML-KEM-1024 key pair: ek 1568 B, dk 3168 B. */
+    function mlkem1024Keygen(): Promise<{ ek: Buffer; dk: Buffer }>;
+    /** ML-KEM-1024 encapsulate: sharedSecret 32 B, cipherText 1568 B. */
+    function mlkem1024Encapsulate(ek: Buffer | BufferLike): Promise<{ sharedSecret: Buffer; cipherText: Buffer }>;
+    /** ML-KEM-1024 decapsulate: returns sharedSecret 32 B. */
+    function mlkem1024Decapsulate(cipherText: Buffer | BufferLike, dk: Buffer | BufferLike): Promise<Buffer>;
+    /** ML-DSA-87 key pair: secretKey 4896 B, publicKey 2592 B. */
+    function mldsa87Keygen(): Promise<{ secretKey: Buffer; publicKey: Buffer }>;
+    /** ML-DSA-87 sign (verification tier). */
+    function mldsa87Sign(secretKey: Buffer | BufferLike, message: Buffer | BufferLike, context?: Buffer | BufferLike): Promise<Buffer>;
+    /** ML-DSA-87 verify. */
+    function mldsa87Verify(publicKey: Buffer | BufferLike, message: Buffer | BufferLike, signature: Buffer | BufferLike, context?: Buffer | BufferLike): Promise<boolean>;
+}
+
+export namespace pqMemo {
+    const PQ_MEMO_VERSION: number;
+    const MLKEM_1024_EK_LEN: number;
+    const MLKEM_1024_CT_LEN: number;
+    const AES_GCM_NONCE_LEN: number;
+    const AES_GCM_TAG_LEN: number;
+    const CHECKSUM_LEN: number;
+    const DERIVED_KEY_LEN: number;
+    class PQMemoError extends Error {}
+    /** Encrypt a memo for recipientEk. Returns dict matching Python encode_memo_dict. */
+    function encodePQMemo(recipientEk: Buffer | BufferLike, message: string | Buffer, options?: { nonce?: Buffer | BufferLike; hybrid?: boolean }): Promise<{
+        message: string;
+        nonce: string;
+        version: number;
+        from_ek: string;
+        to_ek: string;
+        ct: string;
+    }>;
+    /** Decode a PQ memo dict to plaintext. */
+    function decodePQMemo(memoDict: any, recipientDk: Buffer | BufferLike, recipientEk: Buffer | BufferLike, options?: { hybrid?: boolean }): Promise<Buffer>;
+}
+
+export namespace brainKeyPq {
+    const DOMAIN_PREFIX: Buffer;
+    const ROLES: string[];
+    function encodeVaruint(value: number): Buffer;
+    function deriveRoleInfo(accountIndex: number, role: string): Buffer;
+    function deriveMldsaSeed(brainkeyBytes: Buffer | BufferLike, chainId: Buffer | BufferLike, accountIndex: number, role: string): Buffer;
+    function deriveMlkemSeed(brainkeyBytes: Buffer | BufferLike, chainId: Buffer | BufferLike, accountIndex: number, role: string): Buffer;
+    function derivePqSeeds(brainkeyBytes: Buffer | BufferLike, chainId: Buffer | BufferLike, accountIndex: number, role: string): { mldsaSeed: Buffer; mlkemSeed: Buffer };
+}
+
 /* ---------------- Serializer ---------------- */
 
 export class Serializer {}

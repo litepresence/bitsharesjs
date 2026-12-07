@@ -81,6 +81,7 @@
     "jsnext:main": "./es/index.js",
     "types": "./lib/index.d.ts",
     "dependencies": {
+        "@noble/post-quantum": "^0.7.1",
         "@noble/secp256k1": "~3.2.0",
         "bigi": "~1.4.2",
         "bitsharesjs-ws": "~6.0.2",

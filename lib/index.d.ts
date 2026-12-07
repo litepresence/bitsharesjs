@@ -283,6 +283,51 @@ export class RegistryClient {
     publishEntry(payer: string, entry: { account: string; pqMemoKey: string; fingerprint?: string; witnessQuorum?: any[] }): any;
 }
 
+/* ---------------- WS-TLS / RFC 10024 (WP-J4) ---------------- */
+
+export namespace wsTls {
+    interface GroupInfo { name: string; description: string; isPQ: boolean; }
+    const RFC10024_GROUPS: { X25519MLKEM768: GroupInfo; SecP256r1MLKEM768: GroupInfo; SecP384r1MLKEM1024: GroupInfo; };
+    const MIN_TLS_VERSION: string;
+    const PQ_NODE_FEATURES: {
+        NONE: number;
+        PQ_MEMO_KEY: number;
+        PQ_ACCOUNT_MIGRATE: number;
+        PQ_VARIANT_SIGS: number;
+        ALL: number;
+    };
+    class PqWsConfig {
+        constructor(opts?: { requirePQ?: boolean; minTlsVersion?: string; preferredGroups?: string[]; nodePqFeatures?: number });
+        readonly requirePQ: boolean;
+        readonly minTlsVersion: string;
+        readonly preferredGroups: string[];
+        readonly nodePqFeatures: number;
+        validate(): PqWsConfig;
+    }
+    class PqWs {
+        constructor(config?: PqWsConfig);
+        readonly connected: boolean;
+        readonly negotiatedGroup: any;
+        readonly nodePqFeatures: number;
+        readonly requirePQ: boolean;
+        setStatusCallback(cb: (status: string) => void): PqWs;
+        connect(url: string, options?: any): Promise<{ connected: boolean; negotiatedGroup: any; nodePqFeatures: number }>;
+        close(): Promise<void>;
+    }
+    function buildPqFeatureAdvertisement(features: number): { pq_memo_key: boolean; pq_account_migrate: boolean; pq_variant_sigs: boolean; tls_1_3: boolean; rfc10024_groups: string[] };
+}
+
+/* ---------------- pqc-ui-kit (WP-J4) ---------------- */
+
+export namespace pqcUiKit {
+    function keyTypeBadge(keyString: string): { type: number; prefix: string; isPQ: boolean; label: string; color: string; variant: string; checksumAlgo: string; kem: boolean };
+    function migrationWizard(initial?: { account?: string }): any;
+    function pqMemoComposer(initial?: { recipientEk?: string; message?: string }): any;
+    function feeEstimator(feeParams?: { base_fee?: number; price_per_kbyte?: number }): any;
+    function sunsetCountdown(sunsetMs: number, nowMs?: number): { expired: boolean; days: number; hours: number; minutes: number; seconds: number; totalSeconds: number; remainingMs: number; progress: number; sunsetMs: number };
+    function formatCountdown(countdown: any): string;
+}
+
 /* ---------------- Serializer ---------------- */
 
 export class Serializer {}

@@ -61,7 +61,6 @@
     "main": "./dist/index.js",
     "jsnext:main": "./es/index.js",
     "dependencies": {
-        "bigi": "~1.4.2",
         "bitsharesjs-ws": "~6.0.2",
         "bs58": "~4.0.1",
         "bytebuffer": "~5.0.1",
@@ -69,11 +68,11 @@
         "create-hmac": "~1.1.7",
         "crypto-js": "~4.1.1",
         "deep-equal": "~2.0.5",
-        "ecurve": "~1.0.6",
         "event-emitter": "~0.3.5",
         "immutable": "~4.0.0",
         "safe-buffer": "~5.2.1",
-        "secure-random": "~1.1.2"
+        "secure-random": "~1.1.2",
+        "@noble/secp256k1": "~3.2.0"
     },
     "devDependencies": {
         "@babel/cli": "~7.16.7",

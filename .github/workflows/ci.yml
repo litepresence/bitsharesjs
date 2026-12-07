@@ -33,6 +33,9 @@ jobs:
             -   name: Run lint gate
                 run: npm run lint
 
+            -   name: Run typecheck gate
+                run: npm run typecheck
+
             -   name: Run test suite
                 run: npm run test:ci
 

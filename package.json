@@ -51,6 +51,9 @@
         "Valentine Zavgorodnev <valentine.zavgorodnev@gmail.com> (https://github.com/valzav/)"
     ],
     "license": "MIT",
+    "publishConfig": {
+        "provenance": true
+    },
     "bugs": {
         "url": "https://github.com/bitshares/bitsharesjs/issues"
     },

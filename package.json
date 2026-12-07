@@ -83,6 +83,7 @@
     "dependencies": {
         "@noble/post-quantum": "^0.7.1",
         "@noble/secp256k1": "~3.2.0",
+        "argon2-browser": "^1.18.0",
         "bigi": "~1.4.2",
         "bitsharesjs-ws": "~6.0.2",
         "bs58": "~4.0.1",

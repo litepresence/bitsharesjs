@@ -90,6 +90,50 @@ export class Signature {
     toByteBuffer(): any;
 }
 
+/**
+ * Post-quantum capable public key mirroring fc::static_variant
+ * public_key_type (S-1/S-2 tags 0-4).
+ */
+export class PublicKeyVariant {
+    constructor(type: number, data: Buffer | BufferLike);
+    readonly type: number;
+    readonly data: Buffer;
+    static fromBuffer(buffer: Buffer | BufferLike): PublicKeyVariant;
+    static fromByteBuffer(b: any): PublicKeyVariant;
+    static fromHex(hex: string): PublicKeyVariant;
+    static fromObject(object: any): PublicKeyVariant;
+    static fromPublicKeyString(public_key: string, address_prefix?: string): PublicKeyVariant;
+    static fromKemPublicKey(data: Buffer | BufferLike): PublicKeyVariant;
+    static fromKemString(str: string): PublicKeyVariant;
+    appendByteBuffer(b: any): PublicKeyVariant;
+    toByteBuffer(): any;
+    toBuffer(): Buffer;
+    toHex(): string;
+    toPublicKeyString(address_prefix?: string): string;
+    toString(address_prefix?: string): string;
+    toKemString(): string;
+    isPQ(): boolean;
+}
+
+/**
+ * Post-quantum capable signature mirroring fc::static_variant
+ * signature_type (S-1/S-2 tags 0-4).
+ */
+export class SignatureVariant {
+    constructor(type: number, data: Buffer | BufferLike);
+    readonly type: number;
+    readonly data: Buffer;
+    static fromBuffer(buffer: Buffer | BufferLike): SignatureVariant;
+    static fromByteBuffer(b: any): SignatureVariant;
+    static fromHex(hex: string): SignatureVariant;
+    static fromObject(object: any): SignatureVariant;
+    appendByteBuffer(b: any): SignatureVariant;
+    toByteBuffer(): any;
+    toBuffer(): Buffer;
+    toHex(): string;
+    isPQ(): boolean;
+}
+
 export class Address {
     constructor(buf: Buffer);
     static fromString(address: string): Address;

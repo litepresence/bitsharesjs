@@ -224,6 +224,65 @@ export namespace brainKeyPq {
     function derivePqSeeds(brainkeyBytes: Buffer | BufferLike, chainId: Buffer | BufferLike, accountIndex: number, role: string): { mldsaSeed: Buffer; mlkemSeed: Buffer };
 }
 
+/* ---------------- Argon2id (WP-J3) ---------------- */
+
+export namespace argon2id {
+    const ARGON2ID_SALT_LEN: number;
+    const ARGON2ID_KEY_LEN: number;
+    const ARGON2ID_DEFAULT_MEMORY_COST: number;
+    const ARGON2ID_DEFAULT_TIME_COST: number;
+    const ARGON2ID_DEFAULT_PARALLELISM: number;
+    class Argon2idParams {
+        constructor(params?: { timeCost?: number; memoryCost?: number; parallelism?: number; length?: number });
+        readonly timeCost: number;
+        readonly memoryCost: number;
+        readonly parallelism: number;
+        readonly length: number;
+        toJSON(): { memory_cost: number; time_cost: number; parallelism: number; length: number };
+    }
+    function newSalt(): Buffer;
+    function deriveWalletKey(password: string | Buffer, salt: Buffer, params?: Argon2idParams): Promise<Buffer>;
+}
+
+/* ---------------- Wallet v2 (WP-J3) ---------------- */
+
+export class WalletV2Error extends Error {}
+export class WalletV2Locked extends WalletV2Error {}
+export class WalletV2 {
+    readonly locked: boolean;
+    static create(passphrase: string, path?: string, params?: argon2id.Argon2idParams): Promise<WalletV2>;
+    unlock(passphrase: string): Promise<void>;
+    lock(): void;
+    addKey(wif: string, publicKey: Buffer | BufferLike): void;
+    getPrivateKey(publicKey: Buffer | BufferLike): string;
+    getPublicKeys(): string[];
+    save(path?: string): void;
+    static load(path: string): WalletV2;
+    static importV1(v1Store: any, v1Passphrase: string, newPassphrase: string, path?: string, params?: argon2id.Argon2idParams): Promise<WalletV2>;
+}
+
+/* ---------------- Registry client (WP-J3) ---------------- */
+
+export class RegistryClientError extends Error {}
+export function computeFingerprint(pqMemoKey: Buffer | BufferLike | string): string;
+export function encodeRegistryEntry(entry: {
+    account: string;
+    pqMemoKey: string;
+    fingerprint?: string;
+    witnessQuorum?: any[];
+}): Buffer;
+export function decodeRegistryEntry(data: Buffer | string): {
+    account: string;
+    pqMemoKey: string;
+    fingerprint: string;
+    witnessQuorum: any[];
+};
+export class RegistryClient {
+    constructor(api: any, options?: { lookupMethod?: string; opId?: number });
+    getMemoKey(account: string): Promise<{ account: string; pqMemoKey: string; fingerprint: string } | null>;
+    publishEntry(payer: string, entry: { account: string; pqMemoKey: string; fingerprint?: string; witnessQuorum?: any[] }): any;
+}
+
 /* ---------------- Serializer ---------------- */
 
 export class Serializer {}

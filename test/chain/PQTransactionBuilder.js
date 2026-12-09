@@ -5,14 +5,23 @@ import assert from "assert";
 import ChainTypes from "../../lib/chain/src/ChainTypes";
 
 describe("PQTransactionBuilder", function() {
-    describe("account_migrate_pq operation registration", function() {
-        it("is registered in ChainTypes with id 78", function() {
-            assert.equal(ChainTypes.operations.account_migrate_pq, 78);
+    describe("operation registration", function() {
+        it("unblind_to_pq_account_operation is registered in ChainTypes with id 78", function() {
+            assert.equal(ChainTypes.operations.unblind_to_pq_account_operation, 78);
         });
 
-        it("is available in the serializer ops", function() {
+        it("account_migrate_pq is registered in ChainTypes with id 79", function() {
+            assert.equal(ChainTypes.operations.account_migrate_pq, 79);
+        });
+
+        it("account_migrate_pq is available in the serializer ops", function() {
             assert.ok(ops.account_migrate_pq);
             assert.equal(typeof ops.account_migrate_pq.toHex, "function");
+        });
+
+        it("unblind_to_pq_account_operation is available in the serializer ops", function() {
+            assert.ok(ops.unblind_to_pq_account_operation);
+            assert.equal(typeof ops.unblind_to_pq_account_operation.toHex, "function");
         });
 
         it("serializes account_migrate_pq with variant keys", function() {
@@ -44,10 +53,29 @@ describe("PQTransactionBuilder", function() {
             // round-trip through hex preserves the varbytes wire format
             assert.equal(ops.account_migrate_pq.toHex(back), hex);
         });
+
+        it("serializes unblind_to_pq_account_operation", function() {
+            const memoKey = new PublicKeyVariant(1, Buffer.alloc(2592, 0x03));
+            const object = ops.unblind_to_pq_account_operation.fromObject({
+                fee: {amount: 0, asset_id: 0},
+                amount: {amount: 1000, asset_id: 0},
+                inputs: [],
+                to: "1.2.124",
+                pq_memo_key: [memoKey.type, memoKey.data],
+                blinding_factor: Buffer.alloc(32, 0x04),
+                extensions: []
+            });
+            const hex = ops.unblind_to_pq_account_operation.toHex(object);
+            const back = ops.unblind_to_pq_account_operation.fromHex(hex);
+            assert.equal(back.to, 124);
+            assert.deepEqual(back.blinding_factor, Buffer.alloc(32, 0x04));
+            // round-trip through hex preserves the wire format
+            assert.equal(ops.unblind_to_pq_account_operation.toHex(back), hex);
+        });
     });
 
     describe("TransactionBuilder.add_account_migrate_pq_operation", function() {
-        it("adds operation id 78 with a constructed instance", function() {
+        it("adds operation id 79 with a constructed instance", function() {
             const builder = new TransactionBuilder();
             const ownerKey = PublicKeyVariant.fromObject([1, Buffer.alloc(2592, 0x01).toString("hex")]);
             const activeKey = PublicKeyVariant.fromObject([2, Buffer.alloc(1952, 0x02).toString("hex")]);
@@ -58,7 +86,7 @@ describe("PQTransactionBuilder", function() {
                 new_active_keys: [activeKey]
             });
             assert.equal(builder.operations.length, 1);
-            assert.equal(builder.operations[0][0], 78);
+            assert.equal(builder.operations[0][0], 79);
             const op = builder.operations[0][1];
             assert.equal(op.account, 123);
             assert.equal(op.new_owner_threshold, 1);

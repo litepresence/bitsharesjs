@@ -18,7 +18,7 @@ describe("PQVariant golden fixtures", function() {
     it("matches core wire fixture case 7 (ML-DSA-87, tag 0)", function() {
         const data = Buffer.from("42".repeat(32), "hex");
         const pk = new PublicKeyVariant(0, data);
-        assert.equal(pk.toHex(), "0020" + data.toString("hex"));
+        assert.equal(pk.toHex(), "00" + data.toString("hex"));
     });
 
     it("ML-DSA-87 (tag 0, 2592B) golden wire structure", function() {
@@ -26,9 +26,8 @@ describe("PQVariant golden fixtures", function() {
         const pk = new PublicKeyVariant(0, data);
         const hex = pk.toHex();
         assert.equal(hex.slice(0, 2), "00"); // tag
-        assert.equal(hex.slice(2, 6), "a014"); // varint(2592) = 0xa0 0x14
-        assert.equal(hex.length, 2 + 4 + data.length * 2);
-        assert.equal(hex.slice(6), data.toString("hex"));
+        assert.equal(hex.length, 2 + data.length * 2);
+        assert.equal(hex.slice(2), data.toString("hex"));
     });
 
     it("ML-DSA-65 (tag 1, 1952B) golden wire structure", function() {
@@ -36,35 +35,39 @@ describe("PQVariant golden fixtures", function() {
         const pk = new PublicKeyVariant(1, data);
         const hex = pk.toHex();
         assert.equal(hex.slice(0, 2), "01");
-        assert.equal(hex.slice(2, 6), "a00f"); // varint(1952) = 0xa0 0x0f
-        assert.equal(hex.slice(6), data.toString("hex"));
+        assert.equal(hex.length, 2 + data.length * 2);
+        assert.equal(hex.slice(2), data.toString("hex"));
     });
 
     it("SHA-256 commitment (tag 3, 32B) golden wire bytes", function() {
         const pk = new PublicKeyVariant(3, COMMIT_DATA);
-        // varint(3) = 03, varint(32) = 20
-        assert.equal(pk.toHex(), "0320" + COMMIT_DATA.toString("hex"));
+        // uint8(3) = 03, then data
+        assert.equal(pk.toHex(), "03" + COMMIT_DATA.toString("hex"));
         assert.equal(PublicKeyVariant.fromBuffer(pk.toBuffer()).toHex(), pk.toHex());
     });
 
     it("ML-DSA-87 signature (tag 0, 4627B) golden wire structure", function() {
         const data = Buffer.alloc(4627, 0x08);
-        const sig = new SignatureVariant(0, data);
+        const keyRef = Buffer.alloc(32, 0x01);
+        const sig = new SignatureVariant(0, keyRef, data);
         const hex = sig.toHex();
+        // varint32(0)=00, varint32(4659)=b324
         assert.equal(hex.slice(0, 2), "00");
-        assert.equal(hex.slice(2, 6), "9324"); // varint(4627) = 0x93 0x24
-        assert.equal(hex.length, 2 + 4 + data.length * 2);
-        assert.equal(hex.slice(6), data.toString("hex"));
-        assert.equal(sig.toBuffer().length, 4630);
+        assert.equal(hex.slice(2, 6), "b324"); // varint(4659)
+        assert.equal(hex.length, 6 + 64 + data.length * 2);
+        assert.equal(hex.slice(6), keyRef.toString("hex") + data.toString("hex"));
+        assert.equal(sig.toBuffer().length, 1 + 2 + 32 + 4627);
     });
 
     it("hybrid signature (tag 3, 4692B) golden wire structure", function() {
         const data = Buffer.alloc(4692, 0x09);
-        const sig = new SignatureVariant(3, data);
+        const keyRef = Buffer.alloc(32, 0x03);
+        const sig = new SignatureVariant(3, keyRef, data);
         const hex = sig.toHex();
+        // varint32(3)=03, varint32(4724)=e424
         assert.equal(hex.slice(0, 2), "03");
-        assert.equal(hex.slice(2, 6), "d424"); // varint(4692) = 0xd4 0x24
-        assert.equal(hex.slice(6), data.toString("hex"));
+        assert.equal(hex.length, 6 + 64 + data.length * 2);
+        assert.equal(hex.slice(6), keyRef.toString("hex") + data.toString("hex"));
     });
 
     it("all four key tags round-trip through their golden wire bytes", function() {

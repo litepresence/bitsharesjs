@@ -107,12 +107,13 @@ describe("PQTransactionBuilder", function() {
             const builder = new TransactionBuilder();
             const sig = new (require("../../lib/ecc/src/SignatureVariant").default)(
                 0,
+                Buffer.alloc(32),
                 Buffer.alloc(4627, 0x05)
             );
             builder.add_pq_signature(sig);
             assert.equal(builder.pq_signatures.length, 1);
             assert.equal(builder.pq_signatures[0].type, 0);
-            assert.deepEqual(builder.pq_signatures[0].data, sig.data);
+            assert.deepEqual(builder.pq_signatures[0].sig, sig.sig);
         });
 
         it("rejects non-SignatureVariant", function() {
@@ -123,7 +124,7 @@ describe("PQTransactionBuilder", function() {
         it("throws after signed", function() {
             const builder = new TransactionBuilder();
             builder.signed = true;
-            assert.throws(() => builder.add_pq_signature(new (require("../../lib/ecc/src/SignatureVariant").default)(1, Buffer.alloc(5))));
+            assert.throws(() => builder.add_pq_signature(new (require("../../lib/ecc/src/SignatureVariant").default)(1, Buffer.alloc(32), Buffer.alloc(5))));
         });
     });
 });

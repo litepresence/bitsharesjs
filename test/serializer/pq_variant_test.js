@@ -27,7 +27,7 @@ describe("PQ variant serializer types", function() {
         it("defaults to tag 0 ML-DSA-87 key", function() {
             const ser = new Serializer("test_pk", {key: types.public_key_variant});
             const def = ser.toObject({}, {use_default: true});
-            assert.deepEqual(def.key, [0, types.bytes().toObject(undefined, {use_default: true})]);
+            assert.deepEqual(def.key, [0, types.public_key_variant.st_operations[0].toObject(undefined, {use_default: true})]);
         });
 
         it("accepts every canonical PQ key tag", function() {
@@ -47,23 +47,28 @@ describe("PQ variant serializer types", function() {
     });
 
     describe("Types.signature_variant", function() {
-        it("serializes [tag][len][data] matching SignatureVariant.toBuffer", function() {
+        it("serializes [tag][key_ref][sig] matching SignatureVariant.toBuffer", function() {
+            const keyRef = Buffer.alloc(32, 0x01);
             const data = Buffer.alloc(4627, 0x05);
-            const sig = new SignatureVariant(0, data);
+            const sig = new SignatureVariant(0, keyRef, data);
             const expected = sig.toBuffer();
             const ser = new Serializer("test_sig", {sig: types.signature_variant});
-            const hex = ser.toHex({sig: [0, data]});
+            const hex = ser.toHex({sig: [0, Buffer.concat([keyRef, data])]});
             assert.equal(hex, expected.toString("hex"));
             const back = ser.fromHex(hex);
-            assert.deepEqual(back.sig, [0, data]);
+            assert.equal(back.sig[0], 0);
+            assert.deepEqual(Buffer.from(back.sig[1]).slice(0, 32), keyRef);
+            assert.deepEqual(Buffer.from(back.sig[1]).slice(32), data);
         });
 
         it("accepts the hybrid signature tag 3", function() {
+            const keyRef = Buffer.alloc(32, 0x03);
             const data = Buffer.alloc(4692, 0x06);
             const ser = new Serializer("test_sig", {sig: types.signature_variant});
-            const back = ser.fromHex(ser.toHex({sig: [3, data]}));
+            const back = ser.fromHex(ser.toHex({sig: [3, Buffer.concat([keyRef, data])]}));
             assert.equal(back.sig[0], 3);
-            assert.deepEqual(Buffer.from(back.sig[1]), data);
+            assert.deepEqual(Buffer.from(back.sig[1]).slice(0, 32), keyRef);
+            assert.deepEqual(Buffer.from(back.sig[1]).slice(32), data);
         });
     });
 });

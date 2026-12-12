@@ -8,13 +8,13 @@ describe("PQVariant", function() {
     });
 
     describe("PublicKeyVariant varbytes", function() {
-        it("serializes ML-DSA-87 key with tag 0 and a 2-byte length varint", function() {
+        it("serializes ML-DSA-87 key with tag 0 || data (no length prefix)", function() {
             const data = Buffer.alloc(2592, 0x01);
             const pk = new PublicKeyVariant(0, data);
             const buf = pk.toBuffer();
-            assert.equal(buf.length, 1 + 2 + 2592); // varint(0)=1, varint(2592)=2
+            assert.equal(buf.length, 1 + 2592); // uint8(0)=1, data=2592
             assert.equal(buf.readUInt8(0), 0);
-            assert.deepEqual(buf.slice(3), data);
+            assert.deepEqual(buf.slice(1), data);
         });
 
         it("round-trips every canonical key tag through fromBuffer", function() {
@@ -115,13 +115,15 @@ describe("PQVariant", function() {
     });
 
     describe("SignatureVariant varbytes", function() {
-        it("serializes ML-DSA-87 signature with tag 0 and a 2-byte length varint", function() {
+        it("serializes ML-DSA-87 signature with tag 0 || key_ref(32) || sig", function() {
+            const keyRef = Buffer.alloc(32, 0x01);
             const data = Buffer.alloc(4627, 0x05);
-            const sig = new SignatureVariant(0, data);
+            const sig = new SignatureVariant(0, keyRef, data);
             const buf = sig.toBuffer();
-            assert.equal(buf.length, 1 + 2 + 4627);
+            // varint32(0)=1 byte, varint32(4659)=2 bytes, key_ref=32, sig=4627
+            assert.equal(buf.length, 1 + 2 + 32 + 4627);
             assert.equal(buf.readUInt8(0), 0);
-            assert.deepEqual(buf.slice(3), data);
+            assert.deepEqual(buf.slice(3), Buffer.concat([keyRef, data]));
         });
 
         it("round-trips every canonical signature tag through fromBuffer", function() {
@@ -132,15 +134,16 @@ describe("PQVariant", function() {
                 [3, Buffer.alloc(4692, 0x08)] // Hybrid
             ];
             for (const [type, data] of cases) {
-                const sig = new SignatureVariant(type, data);
+                const keyRef = Buffer.alloc(32, type);
+                const sig = new SignatureVariant(type, keyRef, data);
                 const back = SignatureVariant.fromBuffer(sig.toBuffer());
                 assert.equal(back.type, type);
-                assert.deepEqual(back.data, data);
+                assert.deepEqual(back.sig, data);
             }
         });
 
         it("isPQ flags PQ types", function() {
-            assert.equal(new SignatureVariant(0, Buffer.alloc(4627)).isPQ(), true);
+            assert.equal(new SignatureVariant(0, Buffer.alloc(32), Buffer.alloc(4627)).isPQ(), true);
             assert.equal(new PublicKeyVariant(0, Buffer.alloc(2592)).isPQ(), true);
         });
     });

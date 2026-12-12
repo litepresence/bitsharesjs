@@ -11,36 +11,59 @@ describe("PQ variant serializer types", function() {
     describe("Types.public_key_variant", function() {
         it("serializes [tag][len][data] matching PublicKeyVariant.toBuffer", function() {
             const data = Buffer.alloc(2592, 0x01);
-            const pk = new PublicKeyVariant(1, data);
+            const pk = new PublicKeyVariant(0, data);
             const expected = pk.toBuffer();
             const ser = new Serializer("test_pk", {key: types.public_key_variant});
-            const obj = ser.fromObject({key: [1, data]});
-            assert.deepEqual(obj.key, [1, data]);
-            const hex = ser.toHex({key: [1, data]});
+            const obj = ser.fromObject({key: [0, data]});
+            assert.deepEqual(obj.key, [0, data]);
+            const hex = ser.toHex({key: [0, data]});
             assert.equal(hex, expected.toString("hex"));
             const back = ser.fromHex(hex);
-            assert.deepEqual(back.key, [1, data]);
-            assert.equal(back.key[0], 1);
+            assert.deepEqual(back.key, [0, data]);
+            assert.equal(back.key[0], 0);
             assert.deepEqual(Buffer.from(back.key[1]), data);
         });
 
-        it("defaults to tag 0 legacy key", function() {
+        it("defaults to tag 0 ML-DSA-87 key", function() {
             const ser = new Serializer("test_pk", {key: types.public_key_variant});
             const def = ser.toObject({}, {use_default: true});
             assert.deepEqual(def.key, [0, types.bytes().toObject(undefined, {use_default: true})]);
+        });
+
+        it("accepts every canonical PQ key tag", function() {
+            const cases = [
+                [0, Buffer.alloc(2592, 0x01)], // ML-DSA-87
+                [1, Buffer.alloc(1952, 0x02)], // ML-DSA-65
+                [2, Buffer.alloc(64, 0x03)], // SLH-DSA
+                [3, Buffer.alloc(32, 0x04)] // SHA-256 commitment
+            ];
+            const ser = new Serializer("test_pk", {key: types.public_key_variant});
+            for (const [tag, data] of cases) {
+                const back = ser.fromHex(ser.toHex({key: [tag, data]}));
+                assert.equal(back.key[0], tag);
+                assert.deepEqual(Buffer.from(back.key[1]), data);
+            }
         });
     });
 
     describe("Types.signature_variant", function() {
         it("serializes [tag][len][data] matching SignatureVariant.toBuffer", function() {
             const data = Buffer.alloc(4627, 0x05);
-            const sig = new SignatureVariant(1, data);
+            const sig = new SignatureVariant(0, data);
             const expected = sig.toBuffer();
             const ser = new Serializer("test_sig", {sig: types.signature_variant});
-            const hex = ser.toHex({sig: [1, data]});
+            const hex = ser.toHex({sig: [0, data]});
             assert.equal(hex, expected.toString("hex"));
             const back = ser.fromHex(hex);
-            assert.deepEqual(back.sig, [1, data]);
+            assert.deepEqual(back.sig, [0, data]);
+        });
+
+        it("accepts the hybrid signature tag 3", function() {
+            const data = Buffer.alloc(4692, 0x06);
+            const ser = new Serializer("test_sig", {sig: types.signature_variant});
+            const back = ser.fromHex(ser.toHex({sig: [3, data]}));
+            assert.equal(back.sig[0], 3);
+            assert.deepEqual(Buffer.from(back.sig[1]), data);
         });
     });
 });

@@ -25,8 +25,8 @@ describe("PQTransactionBuilder", function() {
         });
 
         it("serializes account_migrate_pq with variant keys", function() {
-            const ownerKey = new PublicKeyVariant(1, Buffer.alloc(2592, 0x01));
-            const activeKey = new PublicKeyVariant(2, Buffer.alloc(1952, 0x02));
+            const ownerKey = new PublicKeyVariant(0, Buffer.alloc(2592, 0x01)); // ML-DSA-87
+            const activeKey = new PublicKeyVariant(1, Buffer.alloc(1952, 0x02)); // ML-DSA-65
             const object = ops.account_migrate_pq.fromObject({
                 fee: {amount: 0, asset_id: 0},
                 account: "1.2.123",
@@ -44,18 +44,18 @@ describe("PQTransactionBuilder", function() {
             assert.equal(back.new_active_threshold, 1);
             assert.deepEqual(
                 back.new_owner_keys,
-                [[[1, ownerKey.data], 1]]
+                [[[0, ownerKey.data], 1]]
             );
             assert.deepEqual(
                 back.new_active_keys,
-                [[[2, activeKey.data], 1]]
+                [[[1, activeKey.data], 1]]
             );
             // round-trip through hex preserves the varbytes wire format
             assert.equal(ops.account_migrate_pq.toHex(back), hex);
         });
 
         it("serializes unblind_to_pq_account_operation", function() {
-            const memoKey = new PublicKeyVariant(1, Buffer.alloc(2592, 0x03));
+            const memoKey = new PublicKeyVariant(0, Buffer.alloc(2592, 0x03)); // ML-DSA-87
             const object = ops.unblind_to_pq_account_operation.fromObject({
                 fee: {amount: 0, asset_id: 0},
                 amount: {amount: 1000, asset_id: 0},
@@ -77,8 +77,8 @@ describe("PQTransactionBuilder", function() {
     describe("TransactionBuilder.add_account_migrate_pq_operation", function() {
         it("adds operation id 79 with a constructed instance", function() {
             const builder = new TransactionBuilder();
-            const ownerKey = PublicKeyVariant.fromObject([1, Buffer.alloc(2592, 0x01).toString("hex")]);
-            const activeKey = PublicKeyVariant.fromObject([2, Buffer.alloc(1952, 0x02).toString("hex")]);
+            const ownerKey = PublicKeyVariant.fromObject([0, Buffer.alloc(2592, 0x01).toString("hex")]);
+            const activeKey = PublicKeyVariant.fromObject([1, Buffer.alloc(1952, 0x02).toString("hex")]);
             builder.add_account_migrate_pq_operation("1.2.123", {
                 new_owner_threshold: 1,
                 new_owner_keys: [ownerKey],
@@ -106,18 +106,18 @@ describe("PQTransactionBuilder", function() {
         it("stores a SignatureVariant", function() {
             const builder = new TransactionBuilder();
             const sig = new (require("../../lib/ecc/src/SignatureVariant").default)(
-                1,
+                0,
                 Buffer.alloc(4627, 0x05)
             );
             builder.add_pq_signature(sig);
             assert.equal(builder.pq_signatures.length, 1);
-            assert.equal(builder.pq_signatures[0].type, 1);
+            assert.equal(builder.pq_signatures[0].type, 0);
             assert.deepEqual(builder.pq_signatures[0].data, sig.data);
         });
 
         it("rejects non-SignatureVariant", function() {
             const builder = new TransactionBuilder();
-            assert.throws(() => builder.add_pq_signature({type: 1, data: Buffer.alloc(5)}));
+            assert.throws(() => builder.add_pq_signature({type: 0, data: Buffer.alloc(5)}));
         });
 
         it("throws after signed", function() {

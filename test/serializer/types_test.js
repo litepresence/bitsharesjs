@@ -8,15 +8,15 @@ import th from "./test_helper";
 import {types} from "../../lib";
 import {ChainConfig} from "bitsharesjs-ws";
 
-describe("types", function() {
-    it("vote_id", function() {
-        var toHex = function(id) {
+describe("types", function () {
+    it("vote_id", function () {
+        var toHex = function (id) {
             var vote = types.vote_id.fromObject(id);
             return Convert(types.vote_id).toHex(vote);
         };
         assert.equal("ff000000", toHex("255:0"));
         assert.equal("00ffffff", toHex("0:" + 0xffffff));
-        var out_of_range = function(id) {
+        var out_of_range = function (id) {
             try {
                 toHex(id);
                 return assert(false, "should have been out of range");
@@ -28,69 +28,90 @@ describe("types", function() {
         out_of_range("256:0");
     });
 
-    it("set sort", function() {
+    it("set sort", function () {
         var bool_set = types.set(types.bool);
         // Note, 1,0 sorts to 0,1
         assert.equal("020001", Convert(bool_set).toHex([1, 0]));
-        th.error("duplicate (set)", function() {
+        th.error("duplicate (set)", function () {
             return Convert(bool_set).toHex([1, 1]);
         });
     });
 
-    it("string sort", function() {
+    it("string sort", function () {
         var setType = types.set(types.string);
         var set = setType.fromObject(["a", "z", "m"]);
         var setObj = setType.toObject(set);
         assert.deepEqual(["a", "m", "z"], setObj, "not sorted");
     });
 
-    it("map sort", function() {
+    it("map sort", function () {
         var bool_map = types.map(types.bool, types.bool);
         // 1,1 0,0   sorts to   0,0  1,1
-        assert.equal("0200000101", Convert(bool_map).toHex([[1, 1], [0, 0]]));
-        th.error("duplicate (map)", function() {
-            return Convert(bool_map).toHex([[1, 1], [1, 1]]);
+        assert.equal(
+            "0200000101",
+            Convert(bool_map).toHex([
+                [1, 1],
+                [0, 0],
+            ])
+        );
+        th.error("duplicate (map)", function () {
+            return Convert(bool_map).toHex([
+                [1, 1],
+                [1, 1],
+            ]);
         });
     });
 
-    before(function() {
+    before(function () {
         ChainConfig.setPrefix("TEST");
     });
 
-    it("public_key sort", function() {
+    it("public_key sort", function () {
         let mapType = types.map(types.public_key, types.uint16);
         let map = mapType.fromObject([
             //not sorted
             ["TEST6FHYdi17RhcUXJZr5fxZm1wvVCpXPekiHeAEwRHSEBmiR3yceK", 0],
             ["TEST5YdgWfAejDdSuq55xfguqFTtbRKLi2Jcz1YtTsCzYgdUYXs92c", 0],
-            ["TEST7AGnzGCAGVfFnyvPziN67mfuHx9rx89r2zVoRGW1Aawim1f3Qt", 0]
+            ["TEST7AGnzGCAGVfFnyvPziN67mfuHx9rx89r2zVoRGW1Aawim1f3Qt", 0],
         ]);
         let mapObject = mapType.toObject(map);
         assert.deepEqual(mapObject, [
             // sorted (witness_node sorts assending by "address" (not pubkey))
             ["TEST7AGnzGCAGVfFnyvPziN67mfuHx9rx89r2zVoRGW1Aawim1f3Qt", 0],
             ["TEST5YdgWfAejDdSuq55xfguqFTtbRKLi2Jcz1YtTsCzYgdUYXs92c", 0],
-            ["TEST6FHYdi17RhcUXJZr5fxZm1wvVCpXPekiHeAEwRHSEBmiR3yceK", 0]
+            ["TEST6FHYdi17RhcUXJZr5fxZm1wvVCpXPekiHeAEwRHSEBmiR3yceK", 0],
         ]);
     });
 
-    it("type_id sort", function() {
+    it("type_id sort", function () {
         // map (protocol_id_type "account"), (uint16)
         let t = types.map(types.protocol_id_type("account"), types.uint16);
         assert.deepEqual(
-            t.fromObject([[1, 1], [0, 0]]),
-            [[0, 0], [1, 1]],
+            t.fromObject([
+                [1, 1],
+                [0, 0],
+            ]),
+            [
+                [0, 0],
+                [1, 1],
+            ],
             "did not sort"
         );
         assert.deepEqual(
-            t.fromObject([[0, 0], [1, 1]]),
-            [[0, 0], [1, 1]],
+            t.fromObject([
+                [0, 0],
+                [1, 1],
+            ]),
+            [
+                [0, 0],
+                [1, 1],
+            ],
             "did not sort"
         );
     });
 
-    it("precision number strings", function() {
-        var check = function(input_string, precision, output_string) {
+    it("precision number strings", function () {
+        var check = function (input_string, precision, output_string) {
             return assert.equal(
                 output_string,
                 p._internal.decimal_precision_string(input_string, precision)
@@ -111,19 +132,19 @@ describe("types", function() {
         check("1", 0, "1");
         check("11", 0, "11");
 
-        overflow(function() {
+        overflow(function () {
             return check(".1", 0, "");
         });
-        overflow(function() {
+        overflow(function () {
             return check("-.1", 0, "");
         });
-        overflow(function() {
+        overflow(function () {
             return check("0.1", 0, "");
         });
-        overflow(function() {
+        overflow(function () {
             return check("1.1", 0, "");
         });
-        overflow(function() {
+        overflow(function () {
             return check("1.11", 1, "");
         });
 
@@ -134,7 +155,7 @@ describe("types", function() {
         check("-1.1", 1, "-11");
     });
 
-    return it("precision number long", function() {
+    return it("precision number long", function () {
         assert.equal(
             Long.MAX_VALUE.toString(),
             p.to_bigint64(Long.MAX_VALUE.toString(), 0).toString(),
@@ -148,19 +169,19 @@ describe("types", function() {
         // Long.MAX_VALUE.toString()    = 18446744073709551615
         // Long.MAX_VALUE.toString() +1 = 18446744073709551616
 
-        overflow(function() {
+        overflow(function () {
             return p.to_bigint64("18446744073709551616", 0);
         });
 
         assert.equal("0", p.to_string64(Long.ZERO, 0));
         assert.equal("00", p.to_string64(Long.ZERO, 1));
 
-        overflow(function() {
+        overflow(function () {
             return p.to_bigint64("184467440737095516155", 1);
         });
     });
 });
 
-var overflow = function(f) {
+var overflow = function (f) {
     return th.error("overflow", f);
 };

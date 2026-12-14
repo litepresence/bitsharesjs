@@ -1,5 +1,10 @@
 import "regenerator-runtime/runtime";
-import { WalletV2, WalletV2Error, WalletV2Locked, KeyError } from "../../lib/wallet/WalletV2";
+import {
+    WalletV2,
+    WalletV2Error,
+    WalletV2Locked,
+    KeyError,
+} from "../../lib/wallet/WalletV2";
 import assert from "assert";
 import fs from "fs";
 import os from "os";
@@ -28,11 +33,11 @@ function dict(obj) {
     return obj;
 }
 
-describe("Wallet v2 (WP-J3 AX-J3, Section 7.2)", function() {
+describe("Wallet v2 (WP-J3 AX-J3, Section 7.2)", function () {
     this.timeout(120000);
 
     let tmpdir;
-    before(function() {
+    before(function () {
         tmpdir = fs.mkdtempSync(path.join(os.tmpdir(), "bts-wallet-v2-"));
     });
 
@@ -40,7 +45,7 @@ describe("Wallet v2 (WP-J3 AX-J3, Section 7.2)", function() {
         return path.join(tmpdir, name);
     }
 
-    it("create -> save -> load -> unlock round trip", async function() {
+    it("create -> save -> load -> unlock round trip", async function () {
         const p = walletPath("wallet.json");
         const w = await WalletV2.create("correct passphrase", p);
         assert.equal(w.locked, false);
@@ -66,7 +71,7 @@ describe("Wallet v2 (WP-J3 AX-J3, Section 7.2)", function() {
         );
     });
 
-    it("wrong passphrase rejected and wallet stays locked", async function() {
+    it("wrong passphrase rejected and wallet stays locked", async function () {
         const p = walletPath("wallet2.json");
         await WalletV2.create("correct passphrase", p);
         const w = WalletV2.load(p);
@@ -74,7 +79,7 @@ describe("Wallet v2 (WP-J3 AX-J3, Section 7.2)", function() {
         assert.equal(w.locked, true);
     });
 
-    it("unknown key raises KeyError", async function() {
+    it("unknown key raises KeyError", async function () {
         const p = walletPath("wallet3.json");
         await WalletV2.create("pass", p);
         const w = WalletV2.load(p);
@@ -82,7 +87,7 @@ describe("Wallet v2 (WP-J3 AX-J3, Section 7.2)", function() {
         assert.throws(() => w.getPrivateKey(TEST_PUBKEY), KeyError);
     });
 
-    it("locked operations raise before unlock", async function() {
+    it("locked operations raise before unlock", async function () {
         const p = walletPath("wallet4.json");
         await WalletV2.create("pass", p);
         const w = WalletV2.load(p);
@@ -90,7 +95,7 @@ describe("Wallet v2 (WP-J3 AX-J3, Section 7.2)", function() {
         assert.throws(() => w.addKey(TEST_WIF, TEST_PUBKEY), WalletV2Locked);
     });
 
-    it("file format version and kdf params", async function() {
+    it("file format version and kdf params", async function () {
         const p = walletPath("wallet5.json");
         await WalletV2.create("pass", p);
         const data = JSON.parse(fs.readFileSync(p, "utf8"));
@@ -105,7 +110,7 @@ describe("Wallet v2 (WP-J3 AX-J3, Section 7.2)", function() {
         assert.ok(data.keys);
     });
 
-    it("import v1 from mock store", async function() {
+    it("import v1 from mock store", async function () {
         const v1 = new MockV1Store({
             [TEST_PUBKEY]: TEST_WIF,
             [TEST_PUBKEY_2]: TEST_WIF_2,

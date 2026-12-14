@@ -8,7 +8,7 @@ import fixtures from "../fixtures/pq_wire_interop.json";
 // tooling/build_pq_wire_interop.sh, which packs the same values with the C++
 // protocol serializer in the current PQ format. A mismatch here means the
 // generated operations.js or a hand-written PQ type no longer matches core.
-describe("core/JS PQ wire interop (AX-J1)", function() {
+describe("core/JS PQ wire interop (AX-J1)", function () {
     const PQ_KEY = Buffer.alloc(2592, 0x11); // ML-DSA-87 tag 0
 
     const authority = {
@@ -16,14 +16,14 @@ describe("core/JS PQ wire interop (AX-J1)", function() {
         account_auths: [],
         key_auths: [],
         address_auths: [],
-        pq_key_auths: [[[0, PQ_KEY], 1]]
+        pq_key_auths: [[[0, PQ_KEY], 1]],
     };
 
-    it("authority with pq_key_auths matches core", function() {
+    it("authority with pq_key_auths matches core", function () {
         assert.equal(ops.authority.toHex(authority), fixtures.authority_pq);
     });
 
-    it("signed_transaction with a PQ signature matches core", function() {
+    it("signed_transaction with a PQ signature matches core", function () {
         const trx = {
             ref_block_num: 1,
             ref_block_prefix: 12345,
@@ -31,24 +31,30 @@ describe("core/JS PQ wire interop (AX-J1)", function() {
             operations: [],
             extensions: [],
             signatures: [],
-            pq_signatures: [[0, Buffer.alloc(32), Buffer.alloc(4627, 0x42)]]
+            pq_signatures: [[0, Buffer.alloc(32), Buffer.alloc(4627, 0x42)]],
         };
-        assert.equal(ops.signed_transaction.toHex(trx), fixtures.signed_transaction_pq);
+        assert.equal(
+            ops.signed_transaction.toHex(trx),
+            fixtures.signed_transaction_pq
+        );
     });
 
-    it("unblind_to_pq_account_operation matches core", function() {
+    it("unblind_to_pq_account_operation matches core", function () {
         const op = {
             fee: {amount: 0, asset_id: "1.3.0"},
             amount: {amount: 1000000, asset_id: "1.3.0"},
             inputs: [],
             to: "1.2.3",
             pq_memo_key: [0, PQ_KEY],
-            blinding_factor: Buffer.alloc(32)
+            blinding_factor: Buffer.alloc(32),
         };
-        assert.equal(ops.unblind_to_pq_account_operation.toHex(op), fixtures.unblind_to_pq_account);
+        assert.equal(
+            ops.unblind_to_pq_account_operation.toHex(op),
+            fixtures.unblind_to_pq_account
+        );
     });
 
-    it("account_migrate_pq matches core", function() {
+    it("account_migrate_pq matches core", function () {
         const op = {
             fee: {amount: 0, asset_id: "1.3.0"},
             account: "1.2.3",
@@ -56,13 +62,18 @@ describe("core/JS PQ wire interop (AX-J1)", function() {
             active: authority,
             new_memo_key: [0, PQ_KEY],
             migrate_address_auths: false,
-            address_keys: []
+            address_keys: [],
         };
-        assert.equal(ops.account_migrate_pq.toHex(op), fixtures.account_migrate_pq);
+        assert.equal(
+            ops.account_migrate_pq.toHex(op),
+            fixtures.account_migrate_pq
+        );
     });
 
-    it("decodes the core fixture bytes back through the JS serializer", function() {
-        const back = ops.account_migrate_pq.fromHex(fixtures.account_migrate_pq);
+    it("decodes the core fixture bytes back through the JS serializer", function () {
+        const back = ops.account_migrate_pq.fromHex(
+            fixtures.account_migrate_pq
+        );
         assert.equal(back.account, 3);
         assert.equal(back.owner.weight_threshold, 1);
         assert.deepEqual(Buffer.from(back.owner.pq_key_auths[0][0][1]), PQ_KEY);

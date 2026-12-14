@@ -1,4 +1,4 @@
-import { brainKeyPq } from "../../lib/ecc";
+import {brainKeyPq} from "../../lib/ecc";
 import assert from "assert";
 
 // Interop-matrix evidence for AX-J5 (WP-J5 ship gate).
@@ -8,10 +8,10 @@ import assert from "assert";
 // byte-identical role_info, mldsa_seed and mlkem_seed for the same
 // brainkey/chain_id/account_index/role. Shared fixture corpus:
 // build/fixtures/BSIP-138-3.3-brainkey-derivation-{owner,active}.json.
-describe("PQ interop matrix — BSIP-138 brainkey (WP-J5 AX-J5)", function() {
+describe("PQ interop matrix — BSIP-138 brainkey (WP-J5 AX-J5)", function () {
     const BRAINKEY = Buffer.from(
         "abandon abandon abandon abandon abandon abandon abandon abandon " +
-        "abandon abandon abandon abandon abandon abandon abandon about",
+            "abandon abandon abandon abandon abandon abandon abandon about",
         "utf8"
     );
     const CHAIN_ID = Buffer.from(
@@ -19,7 +19,7 @@ describe("PQ interop matrix — BSIP-138 brainkey (WP-J5 AX-J5)", function() {
         "hex"
     );
 
-    it("owner role matches the JS<->Python cross-checked golden values", function() {
+    it("owner role matches the JS<->Python cross-checked golden values", function () {
         const seeds = brainKeyPq.derivePqSeeds(BRAINKEY, CHAIN_ID, 0, "owner");
         assert.equal(
             brainKeyPq.deriveRoleInfo(0, "owner").toString("hex"),
@@ -36,7 +36,7 @@ describe("PQ interop matrix — BSIP-138 brainkey (WP-J5 AX-J5)", function() {
         );
     });
 
-    it("active role matches the JS<->Python cross-checked golden values", function() {
+    it("active role matches the JS<->Python cross-checked golden values", function () {
         const seeds = brainKeyPq.derivePqSeeds(BRAINKEY, CHAIN_ID, 0, "active");
         assert.equal(
             brainKeyPq.deriveRoleInfo(0, "active").toString("hex"),
@@ -53,14 +53,19 @@ describe("PQ interop matrix — BSIP-138 brainkey (WP-J5 AX-J5)", function() {
         );
     });
 
-    it("role separation: owner and active derive different seeds", function() {
+    it("role separation: owner and active derive different seeds", function () {
         const owner = brainKeyPq.derivePqSeeds(BRAINKEY, CHAIN_ID, 0, "owner");
-        const active = brainKeyPq.derivePqSeeds(BRAINKEY, CHAIN_ID, 0, "active");
+        const active = brainKeyPq.derivePqSeeds(
+            BRAINKEY,
+            CHAIN_ID,
+            0,
+            "active"
+        );
         assert.notDeepEqual(owner.mldsaSeed, active.mldsaSeed);
         assert.notDeepEqual(owner.mlkemSeed, active.mlkemSeed);
     });
 
-    it("memo role derives its own distinct seeds", function() {
+    it("memo role derives its own distinct seeds", function () {
         const memo = brainKeyPq.derivePqSeeds(BRAINKEY, CHAIN_ID, 0, "memo");
         const owner = brainKeyPq.derivePqSeeds(BRAINKEY, CHAIN_ID, 0, "owner");
         assert.equal(memo.mldsaSeed.length, 32);

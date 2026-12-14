@@ -1,10 +1,4 @@
-import {
-    PrivateKey,
-    Address,
-    Serializer,
-    ops,
-    types
-} from "../../lib";
+import {PrivateKey, Address, Serializer, ops, types} from "../../lib";
 import assert from "assert";
 
 var {
@@ -30,20 +24,23 @@ var {
     address,
     time_point_sec,
     optional,
-    extension
+    extension,
 } = types;
 
 var {asset, account_name_eq_lit_predicate} = ops;
 
 // Must stay in sync with allTypes below.
 
-let extType = extension([{
-    name: "f1",
-    type: uint16
-}, {
-    name: "f2",
-    type: string
-}]);
+let extType = extension([
+    {
+        name: "f1",
+        type: uint16,
+    },
+    {
+        name: "f2",
+        type: string,
+    },
+]);
 let AllTypes = new Serializer("all_types", {
     uint8,
     uint16,
@@ -94,21 +91,22 @@ let allTypes = {
 
     static_variant: [
         [1, {account_id: "1.2.1", name: "abc"}],
-        [0, {amount: "1", asset_id: "1.3.0"}]
+        [0, {amount: "1", asset_id: "1.3.0"}],
     ],
-    map: [[4, 3], [2, 1]],
+    map: [
+        [4, 3],
+        [2, 1],
+    ],
     set: [2, 1],
 
-    public_key: PrivateKey.fromSeed("")
-        .toPublicKey()
-        .toString(),
+    public_key: PrivateKey.fromSeed("").toPublicKey().toString(),
     key_auths: [
         ["CBA6agpGeRkc1zHD9MTbHaK9CKR1Pt8aU4v2GTxF6tRtf3ZC3TnU6", 1],
-        ["CBA8DZinV1rFkdgs2sMMhUrk6wAyq1fTB8eLKQzcYihkgrjiv3tLn", 1]
+        ["CBA8DZinV1rFkdgs2sMMhUrk6wAyq1fTB8eLKQzcYihkgrjiv3tLn", 1],
     ],
     key_auths_2: [
         ["CBA8DZinV1rFkdgs2sMMhUrk6wAyq1fTB8eLKQzcYihkgrjiv3tLn", 1],
-        ["CBA6agpGeRkc1zHD9MTbHaK9CKR1Pt8aU4v2GTxF6tRtf3ZC3TnU6", 1]
+        ["CBA6agpGeRkc1zHD9MTbHaK9CKR1Pt8aU4v2GTxF6tRtf3ZC3TnU6", 1],
     ],
     address: Address.fromPublic(
         PrivateKey.fromSeed("").toPublicKey()
@@ -118,15 +116,15 @@ let allTypes = {
     time_point_sec1: new Date(),
     time_point_sec2: Math.floor(Date.now() / 1000),
     ext1: {
-        f1: 300
+        f1: 300,
     },
     ext2: {
-        f2: "hello"
-    }
+        f2: "hello",
+    },
 };
 
-describe("Serializer", function() {
-    describe("all types", function() {
+describe("Serializer", function () {
+    describe("all types", function () {
         let {toObject, fromObject, toBuffer, fromBuffer} = AllTypes;
 
         toObject = toObject.bind(AllTypes);
@@ -134,12 +132,12 @@ describe("Serializer", function() {
         toBuffer = toBuffer.bind(AllTypes);
         fromBuffer = fromBuffer.bind(AllTypes);
 
-        it("from object", function() {
+        it("from object", function () {
             assert(fromObject(allTypes), "serializable");
             assert(fromObject(fromObject(allTypes)), "non-serializable");
         });
 
-        it("to object", function() {
+        it("to object", function () {
             assert(toObject(allTypes), "serializable");
             assert.deepEqual(
                 toObject(allTypes),
@@ -163,7 +161,7 @@ describe("Serializer", function() {
             );
         });
 
-        it("to buffer", function() {
+        it("to buffer", function () {
             assert(toBuffer(allTypes), "serializable");
             assert(toBuffer(fromObject(allTypes)), "non-serializable");
             assert.equal(
@@ -173,7 +171,7 @@ describe("Serializer", function() {
             );
         });
 
-        it("from buffer", function() {
+        it("from buffer", function () {
             assert.deepEqual(
                 toObject(fromBuffer(toBuffer(allTypes))),
                 toObject(allTypes),
@@ -186,7 +184,7 @@ describe("Serializer", function() {
             );
         });
 
-        it("template", function() {
+        it("template", function () {
             assert(toObject(allTypes, {use_default: true}));
             assert(toObject(allTypes, {annotate: true}));
             assert(toObject({}, {use_default: true}));

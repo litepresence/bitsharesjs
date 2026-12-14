@@ -6,13 +6,17 @@
  * for the current published vectors.
  */
 
-import { describe, it } from "mocha";
+import {describe, it} from "mocha";
 import assert from "assert";
-import { verifyEcdsaCanary } from "../../lib/ecc/src/pq_canary";
+import {verifyEcdsaCanary} from "../../lib/ecc/src/pq_canary";
 
 describe("ECDSA Canary Verification (BSIP-149)", () => {
     it("should verify published canary signature", () => {
         const result = verifyEcdsaCanary();
-        assert.strictEqual(result, true, "Canary verification should pass with current published vectors");
+        assert.strictEqual(
+            result,
+            true,
+            "Canary verification should pass with current published vectors"
+        );
     });
 });

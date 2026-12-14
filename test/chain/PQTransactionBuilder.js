@@ -5,39 +5,48 @@ import {buildPqKeyAuths} from "../../lib/chain/pq-authority";
 import assert from "assert";
 import ChainTypes from "../../lib/chain/src/ChainTypes";
 
-describe("PQTransactionBuilder", function() {
-    describe("operation registration", function() {
-        it("unblind_to_pq_account_operation is registered in ChainTypes with id 78", function() {
-            assert.equal(ChainTypes.operations.unblind_to_pq_account_operation, 78);
+describe("PQTransactionBuilder", function () {
+    describe("operation registration", function () {
+        it("unblind_to_pq_account_operation is registered in ChainTypes with id 78", function () {
+            assert.equal(
+                ChainTypes.operations.unblind_to_pq_account_operation,
+                78
+            );
         });
 
-        it("deprecated alias unblind_to_pq_account still resolves to id 78", function() {
+        it("deprecated alias unblind_to_pq_account still resolves to id 78", function () {
             assert.equal(ChainTypes.operations.unblind_to_pq_account, 78);
         });
 
-        it("account_migrate_pq is registered in ChainTypes with id 79", function() {
+        it("account_migrate_pq is registered in ChainTypes with id 79", function () {
             assert.equal(ChainTypes.operations.account_migrate_pq, 79);
         });
 
-        it("recovery_commitment is registered in ChainTypes with id 80", function() {
+        it("recovery_commitment is registered in ChainTypes with id 80", function () {
             assert.equal(ChainTypes.operations.recovery_commitment, 80);
         });
 
-        it("account_migrate_pq is available in the serializer ops", function() {
+        it("account_migrate_pq is available in the serializer ops", function () {
             assert.ok(ops.account_migrate_pq);
             assert.equal(typeof ops.account_migrate_pq.toHex, "function");
         });
 
-        it("unblind_to_pq_account_operation is available in the serializer ops", function() {
+        it("unblind_to_pq_account_operation is available in the serializer ops", function () {
             assert.ok(ops.unblind_to_pq_account_operation);
-            assert.equal(typeof ops.unblind_to_pq_account_operation.toHex, "function");
+            assert.equal(
+                typeof ops.unblind_to_pq_account_operation.toHex,
+                "function"
+            );
         });
 
-        it("deprecated alias unblind_to_pq_account resolves to the same serializer", function() {
-            assert.equal(ops.unblind_to_pq_account, ops.unblind_to_pq_account_operation);
+        it("deprecated alias unblind_to_pq_account resolves to the same serializer", function () {
+            assert.equal(
+                ops.unblind_to_pq_account,
+                ops.unblind_to_pq_account_operation
+            );
         });
 
-        it("serializes account_migrate_pq with PQ authority keys", function() {
+        it("serializes account_migrate_pq with PQ authority keys", function () {
             const ownerKey = Buffer.alloc(2592, 0x01); // ML-DSA-87, tag 0
             const activeKey = Buffer.alloc(1952, 0x02); // ML-DSA-65, tag 1
             const object = ops.account_migrate_pq.fromObject({
@@ -48,18 +57,18 @@ describe("PQTransactionBuilder", function() {
                     account_auths: [],
                     key_auths: [],
                     address_auths: [],
-                    pq_key_auths: [[[0, ownerKey], 1]]
+                    pq_key_auths: [[[0, ownerKey], 1]],
                 },
                 active: {
                     weight_threshold: 1,
                     account_auths: [],
                     key_auths: [],
                     address_auths: [],
-                    pq_key_auths: [[[1, activeKey], 1]]
+                    pq_key_auths: [[[1, activeKey], 1]],
                 },
                 new_memo_key: [0, ownerKey],
                 migrate_address_auths: false,
-                address_keys: []
+                address_keys: [],
             });
             const hex = ops.account_migrate_pq.toHex(object);
             const back = ops.account_migrate_pq.fromHex(hex);
@@ -67,7 +76,10 @@ describe("PQTransactionBuilder", function() {
             assert.equal(back.owner.weight_threshold, 1);
             assert.equal(back.owner.pq_key_auths.length, 1);
             assert.deepEqual(back.owner.pq_key_auths[0][0][0], 0);
-            assert.deepEqual(Buffer.from(back.owner.pq_key_auths[0][0][1]), ownerKey);
+            assert.deepEqual(
+                Buffer.from(back.owner.pq_key_auths[0][0][1]),
+                ownerKey
+            );
             assert.deepEqual(back.owner.pq_key_auths[0][1], 1);
             assert.deepEqual(back.new_memo_key[0], 0);
             assert.deepEqual(Buffer.from(back.new_memo_key[1]), ownerKey);
@@ -75,7 +87,7 @@ describe("PQTransactionBuilder", function() {
             assert.equal(ops.account_migrate_pq.toHex(back), hex);
         });
 
-        it("serializes unblind_to_pq_account_operation", function() {
+        it("serializes unblind_to_pq_account_operation", function () {
             const memoKey = Buffer.alloc(2592, 0x03); // ML-DSA-87, tag 0
             const object = ops.unblind_to_pq_account_operation.fromObject({
                 fee: {amount: 0, asset_id: 0},
@@ -83,7 +95,7 @@ describe("PQTransactionBuilder", function() {
                 inputs: [],
                 to: "1.2.124",
                 pq_memo_key: [0, memoKey],
-                blinding_factor: Buffer.alloc(32, 0x04)
+                blinding_factor: Buffer.alloc(32, 0x04),
             });
             const hex = ops.unblind_to_pq_account_operation.toHex(object);
             const back = ops.unblind_to_pq_account_operation.fromHex(hex);
@@ -93,7 +105,7 @@ describe("PQTransactionBuilder", function() {
             assert.equal(ops.unblind_to_pq_account_operation.toHex(back), hex);
         });
 
-        it("deprecated alias serializes identically", function() {
+        it("deprecated alias serializes identically", function () {
             const memoKey = Buffer.alloc(2592, 0x03); // ML-DSA-87, tag 0
             const object = ops.unblind_to_pq_account.fromObject({
                 fee: {amount: 0, asset_id: 0},
@@ -101,25 +113,31 @@ describe("PQTransactionBuilder", function() {
                 inputs: [],
                 to: "1.2.124",
                 pq_memo_key: [0, memoKey],
-                blinding_factor: Buffer.alloc(32, 0x04)
+                blinding_factor: Buffer.alloc(32, 0x04),
             });
-            assert.equal(ops.unblind_to_pq_account.toHex(object), ops.unblind_to_pq_account_operation.toHex(object));
+            assert.equal(
+                ops.unblind_to_pq_account.toHex(object),
+                ops.unblind_to_pq_account_operation.toHex(object)
+            );
         });
     });
 
-    describe("TransactionBuilder.add_account_migrate_pq_operation", function() {
-        it("adds operation id 79 with a constructed instance", function() {
+    describe("TransactionBuilder.add_account_migrate_pq_operation", function () {
+        it("adds operation id 79 with a constructed instance", function () {
             const builder = new TransactionBuilder();
-            const ownerKey = PublicKeyVariant.fromObject([0, Buffer.alloc(2592, 0x01).toString("hex")]);
+            const ownerKey = PublicKeyVariant.fromObject([
+                0,
+                Buffer.alloc(2592, 0x01).toString("hex"),
+            ]);
             builder.add_account_migrate_pq_operation("1.2.123", {
                 owner: {
                     weight_threshold: 1,
                     account_auths: [],
                     key_auths: [],
                     address_auths: [],
-                    pq_key_auths: [[[ownerKey.type, ownerKey.data], 1]]
+                    pq_key_auths: [[[ownerKey.type, ownerKey.data], 1]],
                 },
-                new_memo_key: ownerKey
+                new_memo_key: ownerKey,
             });
             assert.equal(builder.operations.length, 1);
             assert.equal(builder.operations[0][0], 79);
@@ -130,7 +148,7 @@ describe("PQTransactionBuilder", function() {
             assert.deepEqual(op.new_memo_key[0], 0);
         });
 
-        it("throws after finalize", function() {
+        it("throws after finalize", function () {
             const builder = new TransactionBuilder();
             builder.tr_buffer = Buffer.alloc(0);
             assert.throws(() =>
@@ -139,74 +157,94 @@ describe("PQTransactionBuilder", function() {
         });
     });
 
-    describe("TransactionBuilder.add_pq_signature", function() {
-        it("stores a SignatureVariant", function() {
+    describe("TransactionBuilder.add_pq_signature", function () {
+        it("stores a SignatureVariant", function () {
             const builder = new TransactionBuilder();
-            const sig = new (require("../../lib/ecc/src/SignatureVariant").default)(
-                0,
-                Buffer.alloc(32),
-                Buffer.alloc(4627, 0x05)
-            );
+            const sig =
+                new (require("../../lib/ecc/src/SignatureVariant").default)(
+                    0,
+                    Buffer.alloc(32),
+                    Buffer.alloc(4627, 0x05)
+                );
             builder.add_pq_signature(sig);
             assert.equal(builder.pq_signatures.length, 1);
             assert.equal(builder.pq_signatures[0].type, 0);
             assert.deepEqual(builder.pq_signatures[0].sig, sig.sig);
         });
 
-        it("rejects non-SignatureVariant", function() {
+        it("rejects non-SignatureVariant", function () {
             const builder = new TransactionBuilder();
-            assert.throws(() => builder.add_pq_signature({type: 0, data: Buffer.alloc(5)}));
+            assert.throws(() =>
+                builder.add_pq_signature({type: 0, data: Buffer.alloc(5)})
+            );
         });
 
-        it("throws after signed", function() {
+        it("throws after signed", function () {
             const builder = new TransactionBuilder();
             builder.signed = true;
-            assert.throws(() => builder.add_pq_signature(new (require("../../lib/ecc/src/SignatureVariant").default)(1, Buffer.alloc(32), Buffer.alloc(5))));
+            assert.throws(() =>
+                builder.add_pq_signature(
+                    new (require("../../lib/ecc/src/SignatureVariant").default)(
+                        1,
+                        Buffer.alloc(32),
+                        Buffer.alloc(5)
+                    )
+                )
+            );
         });
     });
 
-    describe("buildPqKeyAuths", function() {
-        const mldsaKey = PublicKeyVariant.fromObject([0, Buffer.alloc(2592, 0x01)]);
-        const slhdsaKey = PublicKeyVariant.fromObject([2, Buffer.alloc(32, 0x02)]);
+    describe("buildPqKeyAuths", function () {
+        const mldsaKey = PublicKeyVariant.fromObject([
+            0,
+            Buffer.alloc(2592, 0x01),
+        ]);
+        const slhdsaKey = PublicKeyVariant.fromObject([
+            2,
+            Buffer.alloc(32, 0x02),
+        ]);
 
-        it("builds [[tag, data], weight] pairs from PublicKeyVariant instances", function() {
+        it("builds [[tag, data], weight] pairs from PublicKeyVariant instances", function () {
             const auths = buildPqKeyAuths([mldsaKey], [1]);
             assert.deepEqual(auths, [[[0, Buffer.alloc(2592, 0x01)], 1]]);
         });
 
-        it("builds multiple keys with different weights", function() {
+        it("builds multiple keys with different weights", function () {
             const auths = buildPqKeyAuths([mldsaKey, slhdsaKey], [1, 2]);
             assert.deepEqual(auths[0], [[0, Buffer.alloc(2592, 0x01)], 1]);
             assert.deepEqual(auths[1], [[2, Buffer.alloc(32, 0x02)], 2]);
         });
 
-        it("accepts [tag, data] pairs instead of PublicKeyVariant", function() {
+        it("accepts [tag, data] pairs instead of PublicKeyVariant", function () {
             const auths = buildPqKeyAuths([[0, Buffer.alloc(2592, 0x01)]], [5]);
             assert.deepEqual(auths, [[[0, Buffer.alloc(2592, 0x01)], 5]]);
         });
 
-        it("uses zero weight for undefined weight", function() {
+        it("uses zero weight for undefined weight", function () {
             const auths = buildPqKeyAuths([mldsaKey], [undefined]);
             assert.deepEqual(auths[0][1], 0);
         });
 
-        it("throws when keys is not an array", function() {
+        it("throws when keys is not an array", function () {
             assert.throws(() => buildPqKeyAuths(null, []));
         });
 
-        it("throws when weights is not an array", function() {
+        it("throws when weights is not an array", function () {
             assert.throws(() => buildPqKeyAuths([], null));
         });
 
-        it("throws when keys and weights lengths differ", function() {
+        it("throws when keys and weights lengths differ", function () {
             assert.throws(() => buildPqKeyAuths([mldsaKey], [1, 2]));
         });
     });
 
-    describe("TransactionBuilder.addPqKeyAuth", function() {
-        it("collects PQ key auths", function() {
+    describe("TransactionBuilder.addPqKeyAuth", function () {
+        it("collects PQ key auths", function () {
             const builder = new TransactionBuilder();
-            const key = PublicKeyVariant.fromObject([0, Buffer.alloc(2592, 0x01)]);
+            const key = PublicKeyVariant.fromObject([
+                0,
+                Buffer.alloc(2592, 0x01),
+            ]);
             builder.addPqKeyAuth(key, 5);
             const auths = builder.getPqKeyAuths();
             assert.equal(auths.length, 1);
@@ -214,14 +252,19 @@ describe("PQTransactionBuilder", function() {
             assert.equal(auths[0][1], 5);
         });
 
-        it("rejects non-PublicKeyVariant", function() {
+        it("rejects non-PublicKeyVariant", function () {
             const builder = new TransactionBuilder();
-            assert.throws(() => builder.addPqKeyAuth({type: 0, data: Buffer.alloc(5)}, 1));
+            assert.throws(() =>
+                builder.addPqKeyAuth({type: 0, data: Buffer.alloc(5)}, 1)
+            );
         });
 
-        it("rejects negative weight", function() {
+        it("rejects negative weight", function () {
             const builder = new TransactionBuilder();
-            const key = PublicKeyVariant.fromObject([0, Buffer.alloc(2592, 0x01)]);
+            const key = PublicKeyVariant.fromObject([
+                0,
+                Buffer.alloc(2592, 0x01),
+            ]);
             assert.throws(() => builder.addPqKeyAuth(key, -1));
         });
     });

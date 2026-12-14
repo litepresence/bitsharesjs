@@ -4,16 +4,16 @@ import {TransactionBuilder, hash} from "../../lib";
 
 describe("TransactionBuilder", () => {
     // Connect once for all tests
-    before(function() {
-        return new Promise(function(resolve, reject) {
+    before(function () {
+        return new Promise(function (resolve, reject) {
             Apis.instance("wss://eu.nodes.bitshares.ws", true)
                 .init_promise.then(resolve)
                 .catch(reject);
         });
     });
 
-    after(function() {
-        return new Promise(function(resolve) {
+    after(function () {
+        return new Promise(function (resolve) {
             Apis.close().then(resolve);
         });
     });
@@ -28,23 +28,23 @@ describe("TransactionBuilder", () => {
                     {
                         amount: {
                             amount: 100000,
-                            asset_id: "1.3.0"
+                            asset_id: "1.3.0",
                         },
                         extensions: [],
                         fee: {
                             amount: 45468,
-                            asset_id: "1.3.0"
+                            asset_id: "1.3.0",
                         },
                         from: "1.2.100",
-                        to: "1.2.90742"
-                    }
-                ]
+                        to: "1.2.90742",
+                    },
+                ],
             ],
             ref_block_num: 58580,
             ref_block_prefix: 2618414547,
             signatures: [
-                "20214e0193c3b54e0c16349b2b7230f9bb83af9cb3ac7a28b2e5f292f425ad67582fa640cff74c9f702f6740cdb2f54269a7ea1419d58a20405deda1306f1d3fc8"
-            ]
+                "20214e0193c3b54e0c16349b2b7230f9bb83af9cb3ac7a28b2e5f292f425ad67582fa640cff74c9f702f6740cdb2f54269a7ea1419d58a20405deda1306f1d3fc8",
+            ],
         };
         let tr = new TransactionBuilder(tx);
 
@@ -60,11 +60,11 @@ describe("TransactionBuilder", () => {
     it("Transfer", () => {
         let tr = new TransactionBuilder();
 
-        assert.doesNotThrow(function() {
+        assert.doesNotThrow(function () {
             tr.add_type_operation("transfer", {
                 fee: {
                     amount: 0,
-                    asset_id: "1.3.0"
+                    asset_id: "1.3.0",
                 },
                 from: "1.2.1",
                 to: "1.2.2",
@@ -73,8 +73,8 @@ describe("TransactionBuilder", () => {
                     from: "BTS1111111111111111111111111111111114T1Anm",
                     to: "BTS1111111111111111111111111111111114T1Anm",
                     nonce: 0,
-                    message: ""
-                }
+                    message: "",
+                },
             });
         }, "This transfer should not throw");
     });
@@ -85,7 +85,7 @@ describe("TransactionBuilder", () => {
             tr.add_type_operation("transfer", {
                 fee: {
                     amount: 0,
-                    asset_id: "1.3.0"
+                    asset_id: "1.3.0",
                 },
                 from: "1.2.1",
                 to: "1.2.2",
@@ -94,12 +94,11 @@ describe("TransactionBuilder", () => {
                     from: "BTS1111111111111111111111111111111114T1Anm",
                     to: "BTS1111111111111111111111111111111114T1Anm",
                     nonce: 0,
-                    message: ""
-                }
+                    message: "",
+                },
             });
 
-            tr
-                .set_required_fees()
+            tr.set_required_fees()
                 .then(() => {
                     assert.equal(tr.operations[0][1].fee.asset_id, "1.3.0");
                     assert(tr.operations[0][1].fee.amount > 0);
@@ -115,7 +114,7 @@ describe("TransactionBuilder", () => {
             tr.add_type_operation("transfer", {
                 fee: {
                     amount: 0,
-                    asset_id: "1.3.121"
+                    asset_id: "1.3.121",
                 },
                 from: "1.2.1",
                 to: "1.2.2",
@@ -124,12 +123,11 @@ describe("TransactionBuilder", () => {
                     from: "BTS1111111111111111111111111111111114T1Anm",
                     to: "BTS1111111111111111111111111111111114T1Anm",
                     nonce: 0,
-                    message: ""
-                }
+                    message: "",
+                },
             });
 
-            tr
-                .set_required_fees()
+            tr.set_required_fees()
                 .then(() => {
                     assert.equal(tr.operations[0][1].fee.asset_id, "1.3.121");
                     assert(tr.operations[0][1].fee.amount > 0);
@@ -145,7 +143,7 @@ describe("TransactionBuilder", () => {
             tr.add_type_operation("transfer", {
                 fee: {
                     amount: 0,
-                    asset_id: "1.3.125" // The fee pool of this asset must be empty or insufficient
+                    asset_id: "1.3.125", // The fee pool of this asset must be empty or insufficient
                 },
                 from: "1.2.1",
                 to: "1.2.2",
@@ -154,12 +152,11 @@ describe("TransactionBuilder", () => {
                     from: "BTS1111111111111111111111111111111114T1Anm",
                     to: "BTS1111111111111111111111111111111114T1Anm",
                     nonce: 0,
-                    message: ""
-                }
+                    message: "",
+                },
             });
 
-            tr
-                .set_required_fees()
+            tr.set_required_fees()
                 .then(() => {
                     assert.equal(tr.operations[0][1].fee.asset_id, "1.3.0");
                     assert(tr.operations[0][1].fee.amount > 0);
@@ -175,7 +172,7 @@ describe("TransactionBuilder", () => {
             tr.add_type_operation("transfer", {
                 fee: {
                     amount: 0,
-                    asset_id: "1.3.121"
+                    asset_id: "1.3.121",
                 },
                 from: "1.2.1",
                 to: "1.2.2",
@@ -184,14 +181,14 @@ describe("TransactionBuilder", () => {
                     from: "BTS1111111111111111111111111111111114T1Anm",
                     to: "BTS1111111111111111111111111111111114T1Anm",
                     nonce: 0,
-                    message: ""
-                }
+                    message: "",
+                },
             });
 
             tr.add_type_operation("transfer", {
                 fee: {
                     amount: 0,
-                    asset_id: "1.3.113"
+                    asset_id: "1.3.113",
                 },
                 from: "1.2.1",
                 to: "1.2.2",
@@ -200,14 +197,14 @@ describe("TransactionBuilder", () => {
                     from: "BTS1111111111111111111111111111111114T1Anm",
                     to: "BTS1111111111111111111111111111111114T1Anm",
                     nonce: 0,
-                    message: ""
-                }
+                    message: "",
+                },
             });
 
             tr.add_type_operation("transfer", {
                 fee: {
                     amount: 0,
-                    asset_id: "1.3.113"
+                    asset_id: "1.3.113",
                 },
                 from: "1.2.1",
                 to: "1.2.2",
@@ -216,14 +213,14 @@ describe("TransactionBuilder", () => {
                     from: "BTS1111111111111111111111111111111114T1Anm",
                     to: "BTS1111111111111111111111111111111114T1Anm",
                     nonce: 0,
-                    message: ""
-                }
+                    message: "",
+                },
             });
 
             tr.add_type_operation("transfer", {
                 fee: {
                     amount: 0,
-                    asset_id: "1.3.125" // The fee pool of this asset must be empty or insufficient
+                    asset_id: "1.3.125", // The fee pool of this asset must be empty or insufficient
                 },
                 from: "1.2.1",
                 to: "1.2.2",
@@ -232,21 +229,20 @@ describe("TransactionBuilder", () => {
                     from: "BTS1111111111111111111111111111111114T1Anm",
                     to: "BTS1111111111111111111111111111111114T1Anm",
                     nonce: 0,
-                    message: ""
-                }
+                    message: "",
+                },
             });
 
             tr.add_type_operation("account_upgrade", {
                 fee: {
                     amount: 0,
-                    asset_id: "1.3.121"
+                    asset_id: "1.3.121",
                 },
                 account_to_upgrade: "1.2.1",
-                upgrade_to_lifetime_member: true
+                upgrade_to_lifetime_member: true,
             });
 
-            tr
-                .set_required_fees()
+            tr.set_required_fees()
                 .then(() => {
                     assert.equal(tr.operations[0][1].fee.asset_id, "1.3.121");
                     assert.equal(tr.operations[1][1].fee.asset_id, "1.3.113");
@@ -272,7 +268,7 @@ describe("TransactionBuilder", () => {
                 op: tr.get_type_operation("transfer", {
                     fee: {
                         amount: 0,
-                        asset_id: "1.3.0"
+                        asset_id: "1.3.0",
                     },
                     from: "1.2.1057595",
                     to: "1.2.802379",
@@ -281,9 +277,9 @@ describe("TransactionBuilder", () => {
                         from: "BTS1111111111111111111111111111111114T1Anm",
                         to: "BTS1111111111111111111111111111111114T1Anm",
                         nonce: 0,
-                        message: ""
-                    }
-                })
+                        message: "",
+                    },
+                }),
             };
 
             let proposed_ops = [proposal];
@@ -293,12 +289,11 @@ describe("TransactionBuilder", () => {
                 fee_paying_account: "1.2.1",
                 fee: {
                     amount: 0,
-                    asset_id: "1.3.0"
-                }
+                    asset_id: "1.3.0",
+                },
             });
 
-            tr
-                .set_required_fees()
+            tr.set_required_fees()
                 .then(() => {
                     assert.equal(
                         tr.operations[0][1].proposed_ops[0].op[1].fee.asset_id,
@@ -319,12 +314,12 @@ describe("TransactionBuilder", () => {
 
             let proposed_ops = [];
             let proposal_fee_assets = ["1.3.121", "1.3.125", "1.3.111"];
-            proposal_fee_assets.forEach(fee_asset => {
+            proposal_fee_assets.forEach((fee_asset) => {
                 proposed_ops.push({
                     op: tr.get_type_operation("transfer", {
                         fee: {
                             amount: 0,
-                            asset_id: fee_asset
+                            asset_id: fee_asset,
                         },
                         from: "1.2.1",
                         to: "1.2.2",
@@ -333,9 +328,9 @@ describe("TransactionBuilder", () => {
                             from: "BTS1111111111111111111111111111111114T1Anm",
                             to: "BTS1111111111111111111111111111111114T1Anm",
                             nonce: 0,
-                            message: ""
-                        }
-                    })
+                            message: "",
+                        },
+                    }),
                 });
             });
             tr.add_type_operation("proposal_create", {
@@ -343,22 +338,21 @@ describe("TransactionBuilder", () => {
                 fee_paying_account: "1.2.1",
                 fee: {
                     amount: 0,
-                    asset_id: "1.3.0"
-                }
+                    asset_id: "1.3.0",
+                },
             });
 
-            tr
-                .set_required_fees()
+            tr.set_required_fees()
                 .then(() => {
                     assert.equal(tr.operations[0][1].fee.asset_id, "1.3.0");
 
                     /*
-                    * This test might break as fee pools are replenished, check and
-                    * update assets used if necessary. At least one asset should
-                    * have an insufficient pool balance, and one should have a
-                    * sufficient pool balance. The current iteration assumes the
-                    * asset 1.3.125 has an insufficient fee pool balance
-                    */
+                     * This test might break as fee pools are replenished, check and
+                     * update assets used if necessary. At least one asset should
+                     * have an insufficient pool balance, and one should have a
+                     * sufficient pool balance. The current iteration assumes the
+                     * asset 1.3.125 has an insufficient fee pool balance
+                     */
                     tr.operations[0][1].proposed_ops.forEach((prop, index) => {
                         if (index === 1)
                             // asset "1.3.125 with insufficient fee pool balance"
@@ -433,7 +427,7 @@ describe("TransactionBuilder", () => {
         let operationJSON = {
             fee: {
                 amount: 0,
-                asset_id: 0
+                asset_id: 0,
             },
             issuer: "1.2.1",
             symbol: "TESTTEST",
@@ -447,25 +441,25 @@ describe("TransactionBuilder", () => {
                 core_exchange_rate: {
                     base: {
                         amount: 100000,
-                        asset_id: "1.3.0"
+                        asset_id: "1.3.0",
                     },
                     quote: {
                         amount: 100000,
-                        asset_id: "1.3.1"
-                    }
+                        asset_id: "1.3.1",
+                    },
                 },
                 whitelist_authorities: [],
                 blacklist_authorities: [],
                 whitelist_markets: [],
                 blacklist_markets: [],
                 description: JSON.stringify({main: "", market: ""}),
-                extensions: {}
+                extensions: {},
             },
             is_prediction_market: false,
-            extensions: null
+            extensions: null,
         };
 
-        assert.doesNotThrow(function() {
+        assert.doesNotThrow(function () {
             tr.add_type_operation("asset_create", operationJSON);
         });
     });
@@ -481,18 +475,18 @@ describe("TransactionBuilder", () => {
             to: "1.2.17",
             fee: {
                 amount: 0,
-                asset_id: "1.3.0"
+                asset_id: "1.3.0",
             },
             amount: {
                 amount: 1,
-                asset_id: "1.3.0"
+                asset_id: "1.3.0",
             },
             preimage_hash: [1, preimage_hash_calculated],
             preimage_size: preimageValue.length,
-            claim_period_seconds: 86400
+            claim_period_seconds: 86400,
         };
 
-        assert.doesNotThrow(function() {
+        assert.doesNotThrow(function () {
             tr.add_type_operation("htlc_create", operationJSON);
         });
     });
@@ -504,15 +498,15 @@ describe("TransactionBuilder", () => {
         let operationJSON = {
             fee: {
                 amount: 0,
-                asset_id: "1.3.0"
+                asset_id: "1.3.0",
             },
             htlc_id: "1.16.1",
             redeemer: "1.2.283",
             preimage: preimageValue,
-            extensions: null
+            extensions: null,
         };
 
-        assert.doesNotThrow(function() {
+        assert.doesNotThrow(function () {
             tr.add_type_operation("htlc_redeem", operationJSON);
         });
     });
@@ -523,15 +517,15 @@ describe("TransactionBuilder", () => {
         let operationJSON = {
             fee: {
                 amount: 0,
-                asset_id: "1.3.0"
+                asset_id: "1.3.0",
             },
             htlc_id: "1.16.1",
             update_issuer: "1.2.283",
             seconds_to_add: 60,
-            extensions: null
+            extensions: null,
         };
 
-        assert.doesNotThrow(function() {
+        assert.doesNotThrow(function () {
             tr.add_type_operation("htlc_extend", operationJSON);
         });
     });
@@ -541,7 +535,7 @@ describe("TransactionBuilder", () => {
         let operationJSON = {
             fee: {
                 amount: 0,
-                asset_id: 0
+                asset_id: 0,
             },
             issuer: "1.2.1",
             symbol: "TESTTEST",
@@ -555,19 +549,19 @@ describe("TransactionBuilder", () => {
                 core_exchange_rate: {
                     base: {
                         amount: 100000,
-                        asset_id: "1.3.0"
+                        asset_id: "1.3.0",
                     },
                     quote: {
                         amount: 100000,
-                        asset_id: "1.3.1"
-                    }
+                        asset_id: "1.3.1",
+                    },
                 },
                 whitelist_authorities: [],
                 blacklist_authorities: [],
                 whitelist_markets: [],
                 blacklist_markets: [],
                 description: JSON.stringify({main: "", market: ""}),
-                extensions: {}
+                extensions: {},
             },
             bitasset_opts: {
                 feed_lifetime_sec: 864000,
@@ -575,13 +569,13 @@ describe("TransactionBuilder", () => {
                 force_settlement_offset_percent: 100,
                 maximum_force_settlement_volume: 500,
                 minimum_feeds: 7,
-                short_backing_asset: "1.3.0"
+                short_backing_asset: "1.3.0",
             },
             is_prediction_market: true,
-            extensions: null
+            extensions: null,
         };
 
-        assert.doesNotThrow(function() {
+        assert.doesNotThrow(function () {
             tr.add_type_operation("asset_create", operationJSON);
         });
     });
@@ -591,7 +585,7 @@ describe("TransactionBuilder", () => {
         let operationJSON = {
             fee: {
                 amount: 0,
-                asset_id: 0
+                asset_id: 0,
             },
             issuer: "1.2.1",
             symbol: "TESTTEST",
@@ -605,12 +599,12 @@ describe("TransactionBuilder", () => {
                 core_exchange_rate: {
                     base: {
                         amount: 100000,
-                        asset_id: "1.3.0"
+                        asset_id: "1.3.0",
                     },
                     quote: {
                         amount: 100000,
-                        asset_id: "1.3.1"
-                    }
+                        asset_id: "1.3.1",
+                    },
                 },
                 whitelist_authorities: [],
                 blacklist_authorities: [],
@@ -619,14 +613,14 @@ describe("TransactionBuilder", () => {
                 description: JSON.stringify({main: "", market: ""}),
                 extensions: {
                     reward_percent: 100, // 1 percent
-                    whitelist_market_fee_sharing: ["1.2.680", "1.2.679"]
-                }
+                    whitelist_market_fee_sharing: ["1.2.680", "1.2.679"],
+                },
             },
             is_prediction_market: false,
-            extensions: null
+            extensions: null,
         };
 
-        assert.doesNotThrow(function() {
+        assert.doesNotThrow(function () {
             tr.add_type_operation("asset_create", operationJSON);
         });
     });

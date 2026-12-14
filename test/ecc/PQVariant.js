@@ -2,13 +2,13 @@ import {PublicKeyVariant, SignatureVariant} from "../../lib/ecc";
 import assert from "assert";
 import {ChainConfig} from "bitsharesjs-ws";
 
-describe("PQVariant", function() {
-    before(function() {
+describe("PQVariant", function () {
+    before(function () {
         ChainConfig.reset();
     });
 
-    describe("PublicKeyVariant varbytes", function() {
-        it("serializes ML-DSA-87 key with tag 0 || data (no length prefix)", function() {
+    describe("PublicKeyVariant varbytes", function () {
+        it("serializes ML-DSA-87 key with tag 0 || data (no length prefix)", function () {
             const data = Buffer.alloc(2592, 0x01);
             const pk = new PublicKeyVariant(0, data);
             const buf = pk.toBuffer();
@@ -17,12 +17,12 @@ describe("PQVariant", function() {
             assert.deepEqual(buf.slice(1), data);
         });
 
-        it("round-trips every canonical key tag through fromBuffer", function() {
+        it("round-trips every canonical key tag through fromBuffer", function () {
             const cases = [
                 [0, Buffer.alloc(2592, 0x02)], // ML-DSA-87
                 [1, Buffer.alloc(1952, 0x03)], // ML-DSA-65 (reserved)
                 [2, Buffer.alloc(64, 0x04)], // SLH-DSA
-                [3, Buffer.alloc(32, 0x05)] // SHA-256 commitment
+                [3, Buffer.alloc(32, 0x05)], // SHA-256 commitment
             ];
             for (const [type, data] of cases) {
                 const pk = new PublicKeyVariant(type, data);
@@ -32,18 +32,24 @@ describe("PQVariant", function() {
             }
         });
 
-        it("does not reserve tag 0 for legacy secp256k1", function() {
+        it("does not reserve tag 0 for legacy secp256k1", function () {
             // Legacy secp256k1 is a fixed 33-byte type with no PQ tag. The
             // old JS tag table put legacy at 0 and shifted every PQ tag by
             // one; tag 0 now carries ML-DSA-87 data.
             const pk = new PublicKeyVariant(0, Buffer.alloc(2592, 0x02));
             assert.equal(pk.type, 0);
-            assert.equal(PublicKeyVariant.fromBuffer(pk.toBuffer()).data.length, 2592);
+            assert.equal(
+                PublicKeyVariant.fromBuffer(pk.toBuffer()).data.length,
+                2592
+            );
         });
 
-        it("round-trips through bytebuffer", function() {
+        it("round-trips through bytebuffer", function () {
             const ByteBuffer = require("bytebuffer");
-            const b = new ByteBuffer(ByteBuffer.DEFAULT_CAPACITY, ByteBuffer.LITTLE_ENDIAN);
+            const b = new ByteBuffer(
+                ByteBuffer.DEFAULT_CAPACITY,
+                ByteBuffer.LITTLE_ENDIAN
+            );
             const pk = new PublicKeyVariant(0, Buffer.alloc(2592, 0x09));
             pk.appendByteBuffer(b);
             const back = PublicKeyVariant.fromByteBuffer(b.copy(0, b.offset));
@@ -51,21 +57,21 @@ describe("PQVariant", function() {
             assert.deepEqual(back.data, pk.data);
         });
 
-        it("rejects non-buffer data", function() {
+        it("rejects non-buffer data", function () {
             assert.throws(() => new PublicKeyVariant(0, "not-a-buffer"));
         });
     });
 
-    describe("PublicKeyVariant base58 (per-algorithm prefix + SHA-384)", function() {
+    describe("PublicKeyVariant base58 (per-algorithm prefix + SHA-384)", function () {
         const cases = [
             ["BTSMLD", 0, Buffer.alloc(2592, 0x01)],
             ["BTSMLD65", 1, Buffer.alloc(1952, 0x02)],
             ["BTSLHS", 2, Buffer.alloc(64, 0x03)],
-            ["BTSCOM", 3, Buffer.alloc(32, 0x04)]
+            ["BTSCOM", 3, Buffer.alloc(32, 0x04)],
         ];
 
         for (const [prefix, type, data] of cases) {
-            it(`encodes tag ${type} with the ${prefix} prefix and recovers the tag`, function() {
+            it(`encodes tag ${type} with the ${prefix} prefix and recovers the tag`, function () {
                 const pk = new PublicKeyVariant(type, data);
                 const str = pk.toPublicKeyString();
                 assert.equal(str.slice(0, prefix.length), prefix);
@@ -76,7 +82,7 @@ describe("PQVariant", function() {
             });
         }
 
-        it("matches BTSMLD65 before BTSMLD when decoding", function() {
+        it("matches BTSMLD65 before BTSMLD when decoding", function () {
             const pk = new PublicKeyVariant(1, Buffer.alloc(1952, 0x02));
             const str = pk.toPublicKeyString();
             assert.equal(str.slice(0, 7), "BTSMLD6");
@@ -84,8 +90,10 @@ describe("PQVariant", function() {
             assert.equal(back.type, 1);
         });
 
-        it("encodes ML-KEM key with BTSKEM prefix", function() {
-            const kem = PublicKeyVariant.fromKemPublicKey(Buffer.alloc(1568, 0x02));
+        it("encodes ML-KEM key with BTSKEM prefix", function () {
+            const kem = PublicKeyVariant.fromKemPublicKey(
+                Buffer.alloc(1568, 0x02)
+            );
             const str = kem.toKemString();
             assert.equal(str.slice(0, 6), "BTSKEM");
             const back = PublicKeyVariant.fromKemString(str);
@@ -93,29 +101,38 @@ describe("PQVariant", function() {
             assert.equal(str, back.toKemString());
         });
 
-        it("rejects an unknown prefix", function() {
+        it("rejects an unknown prefix", function () {
             assert.throws(
-                () => PublicKeyVariant.fromPublicKeyString("BTS1111111111111111111111"),
+                () =>
+                    PublicKeyVariant.fromPublicKeyString(
+                        "BTS1111111111111111111111"
+                    ),
                 /PQ key prefix/
             );
         });
 
-        it("rejects wrong checksum", function() {
+        it("rejects wrong checksum", function () {
             const pk = new PublicKeyVariant(0, Buffer.alloc(2592, 0x01));
             const str = pk.toPublicKeyString();
-            const corrupted = str.slice(0, -1) + (str.slice(-1) === "1" ? "2" : "1");
-            assert.throws(() => PublicKeyVariant.fromPublicKeyString(corrupted), /Checksum/);
+            const corrupted =
+                str.slice(0, -1) + (str.slice(-1) === "1" ? "2" : "1");
+            assert.throws(
+                () => PublicKeyVariant.fromPublicKeyString(corrupted),
+                /Checksum/
+            );
         });
 
-        it("requires matching prefix", function() {
+        it("requires matching prefix", function () {
             const pk = new PublicKeyVariant(0, Buffer.alloc(2592, 0x01));
             const str = pk.toPublicKeyString("BTSMLD");
-            assert.throws(() => PublicKeyVariant.fromPublicKeyString(str, "BTSKEM"));
+            assert.throws(() =>
+                PublicKeyVariant.fromPublicKeyString(str, "BTSKEM")
+            );
         });
     });
 
-    describe("SignatureVariant exact-size encoding", function() {
-        it("serializes ML-DSA-87 signature with tag 0 || key_ref(32) || sig", function() {
+    describe("SignatureVariant exact-size encoding", function () {
+        it("serializes ML-DSA-87 signature with tag 0 || key_ref(32) || sig", function () {
             const keyRef = Buffer.alloc(32, 0x01);
             const data = Buffer.alloc(4627, 0x05);
             const sig = new SignatureVariant(0, keyRef, data);
@@ -126,14 +143,14 @@ describe("PQVariant", function() {
             assert.deepEqual(buf.slice(1), Buffer.concat([keyRef, data]));
         });
 
-        it("round-trips every canonical signature tag through fromBuffer", function() {
+        it("round-trips every canonical signature tag through fromBuffer", function () {
             const slh = Buffer.alloc(7856, 0x00);
             slh[0] = 0x03; // SLH-DSA-128s parameter set
             const cases = [
                 [0, Buffer.alloc(4627, 0x05)], // ML-DSA-87
                 [1, Buffer.alloc(3309, 0x06)], // ML-DSA-65 (reserved)
                 [2, slh], // SLH-DSA-128s
-                [3, Buffer.alloc(4692, 0x08)] // Hybrid
+                [3, Buffer.alloc(4692, 0x08)], // Hybrid
             ];
             for (const [type, data] of cases) {
                 const keyRef = Buffer.alloc(32, type);
@@ -144,9 +161,19 @@ describe("PQVariant", function() {
             }
         });
 
-        it("isPQ flags PQ types", function() {
-            assert.equal(new SignatureVariant(0, Buffer.alloc(32), Buffer.alloc(4627)).isPQ(), true);
-            assert.equal(new PublicKeyVariant(0, Buffer.alloc(2592)).isPQ(), true);
+        it("isPQ flags PQ types", function () {
+            assert.equal(
+                new SignatureVariant(
+                    0,
+                    Buffer.alloc(32),
+                    Buffer.alloc(4627)
+                ).isPQ(),
+                true
+            );
+            assert.equal(
+                new PublicKeyVariant(0, Buffer.alloc(2592)).isPQ(),
+                true
+            );
         });
     });
 });

@@ -7,24 +7,24 @@ var coreAsset;
 
 describe("ChainStore", () => {
     // Connect once for all tests
-    before(function() {
+    before(function () {
         return Apis.instance(
             "wss://eu.nodes.bitshares.ws",
             true
-        ).init_promise.then(function(result) {
+        ).init_promise.then(function (result) {
             coreAsset = result[0].network.core_asset;
             return ChainStore.init();
         });
     });
 
     // Unsubscribe everything after each test
-    afterEach(function() {
+    afterEach(function () {
         ChainStore.subscribers = new Set();
         ChainStore.clearCache();
     });
 
-    after(function() {
-        return new Promise(function(resolve) {
+    after(function () {
+        return new Promise(function (resolve) {
             ChainConfig.reset();
             ChainStore.clearCache();
             ChainStore.subscribers.clear();
@@ -32,9 +32,9 @@ describe("ChainStore", () => {
         });
     });
 
-    it("Asset not found", function() {
-        return new Promise(function(resolve) {
-            ChainStore.subscribe(function() {
+    it("Asset not found", function () {
+        return new Promise(function (resolve) {
+            ChainStore.subscribe(function () {
                 if (ChainStore.getAsset(coreAsset) !== undefined) {
                     assert(ChainStore.getAsset("NOTFOUND") === null);
                 }
@@ -44,9 +44,9 @@ describe("ChainStore", () => {
         });
     });
 
-    it("Asset by name", function() {
-        return new Promise(function(resolve) {
-            ChainStore.subscribe(function() {
+    it("Asset by name", function () {
+        return new Promise(function (resolve) {
+            ChainStore.subscribe(function () {
                 if (ChainStore.getAsset(coreAsset) !== undefined) {
                     assert(ChainStore.getAsset(coreAsset) != null);
                     resolve();
@@ -56,9 +56,9 @@ describe("ChainStore", () => {
         });
     });
 
-    it("Asset by id", function() {
-        return new Promise(function(resolve) {
-            ChainStore.subscribe(function() {
+    it("Asset by id", function () {
+        return new Promise(function (resolve) {
+            ChainStore.subscribe(function () {
                 if (ChainStore.getAsset("1.3.121") !== undefined) {
                     assert(ChainStore.getAsset("1.3.121") != null);
                     resolve();
@@ -68,9 +68,9 @@ describe("ChainStore", () => {
         });
     });
 
-    it("Object by id", function() {
-        return new Promise(function(resolve) {
-            ChainStore.subscribe(function() {
+    it("Object by id", function () {
+        return new Promise(function (resolve) {
+            ChainStore.subscribe(function () {
                 if (ChainStore.getObject("2.0.0") !== undefined) {
                     assert(ChainStore.getObject("2.0.0") != null);
                     resolve();
@@ -80,11 +80,11 @@ describe("ChainStore", () => {
         });
     });
 
-    it("Objects by vote id", function() {
+    it("Objects by vote id", function () {
         const voteIds = ["1:26", "0:82"];
         let interval;
-        return new Promise(function(resolve) {
-            interval = setInterval(function() {
+        return new Promise(function (resolve) {
+            interval = setInterval(function () {
                 let objects = ChainStore.getObjectsByVoteIds(voteIds);
                 if (objects.length && !!objects[0]) {
                     assert(objects.length === voteIds.length);
@@ -101,9 +101,9 @@ describe("ChainStore", () => {
         });
     });
 
-    it("Account by id", function() {
-        return new Promise(function(resolve) {
-            ChainStore.subscribe(function() {
+    it("Account by id", function () {
+        return new Promise(function (resolve) {
+            ChainStore.subscribe(function () {
                 if (ChainStore.getAccount("1.2.0") !== undefined) {
                     assert(ChainStore.getAccount("1.2.0") != null);
                     resolve();
@@ -113,9 +113,9 @@ describe("ChainStore", () => {
         });
     });
 
-    it("Account by name", function() {
-        return new Promise(function(resolve) {
-            ChainStore.subscribe(function() {
+    it("Account by name", function () {
+        return new Promise(function (resolve) {
+            ChainStore.subscribe(function () {
                 if (ChainStore.getAccount("proxy-to-self") !== undefined) {
                     assert(ChainStore.getAccount("proxy-to-self") != null);
                     resolve();
@@ -125,9 +125,9 @@ describe("ChainStore", () => {
         });
     });
 
-    it("Full Account", function() {
-        return new Promise(function(resolve) {
-            ChainStore.subscribe(function() {
+    it("Full Account", function () {
+        return new Promise(function (resolve) {
+            ChainStore.subscribe(function () {
                 if (ChainStore.getAccount("1.2.0") !== undefined) {
                     assert(ChainStore.getAccount("1.2.0") != null);
                     resolve();
@@ -137,9 +137,9 @@ describe("ChainStore", () => {
         });
     });
 
-    it("Account name by id", function() {
-        return new Promise(function(resolve) {
-            ChainStore.subscribe(function() {
+    it("Account name by id", function () {
+        return new Promise(function (resolve) {
+            ChainStore.subscribe(function () {
                 if (ChainStore.getAccountName("1.2.0") !== undefined) {
                     assert(
                         ChainStore.getAccountName("1.2.0") ===
@@ -152,9 +152,9 @@ describe("ChainStore", () => {
         });
     });
 
-    it("Non-existant account fetched by name returns null", function() {
-        return new Promise(function(resolve) {
-            ChainStore.subscribe(function() {
+    it("Non-existant account fetched by name returns null", function () {
+        return new Promise(function (resolve) {
+            ChainStore.subscribe(function () {
                 let account = ChainStore.getAccount("dalkzjdalzjfaozijroazinf");
                 if (account !== undefined) {
                     assert(account === null);
@@ -170,9 +170,9 @@ describe("ChainStore", () => {
         });
     });
 
-    it("Non-existant account fetched by id returns null", function() {
-        return new Promise(function(resolve) {
-            ChainStore.subscribe(function() {
+    it("Non-existant account fetched by id returns null", function () {
+        return new Promise(function (resolve) {
+            ChainStore.subscribe(function () {
                 let account = ChainStore.getAccount("1.2.987987987");
                 console.log(account);
                 if (account !== undefined) {

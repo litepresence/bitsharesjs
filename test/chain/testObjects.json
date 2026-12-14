@@ -223,8 +223,7 @@
             "blacklist_authorities": [],
             "whitelist_markets": [],
             "blacklist_markets": [],
-            "description":
-                "{\"main\":\"1 United States dollar\",\"market\":\"\"}",
+            "description": "{\"main\":\"1 United States dollar\",\"market\":\"\"}",
             "extensions": []
         },
         "dynamic_asset_data_id": "2.3.121",

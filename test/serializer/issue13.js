@@ -2,14 +2,14 @@ import ops from "../../lib/serializer/src/operations";
 import assert from "assert";
 import {Apis} from "bitsharesjs-ws";
 
-describe("issue13", function() {
-    after(function() {
-        return new Promise(function(resolve) {
+describe("issue13", function () {
+    after(function () {
+        return new Promise(function (resolve) {
             Apis.close().then(resolve);
         });
     });
 
-    it("should fixed", function() {
+    it("should fixed", function () {
         var a = {
             ref_block_num: 50063,
             ref_block_prefix: 1540806710,
@@ -24,40 +24,40 @@ describe("issue13", function() {
                             weight_threshold: 3,
                             account_auths: [
                                 ["1.2.158546", 1],
-                                ["1.2.441503", 1]
+                                ["1.2.441503", 1],
                             ],
                             key_auths: [
                                 [
                                     "BTS8DZinV1rFkdgs2sMMhUrk6wAyq1fTB8eLKQzcYihkgrjiv3tLn",
-                                    1
+                                    1,
                                 ],
                                 [
                                     "BTS6agpGeRkc1zHD9MTbHaK9CKR1Pt8aU4v2GTxF6tRtf3ZC3TnU6",
-                                    1
-                                ]
+                                    1,
+                                ],
                             ],
-                            address_auths: []
+                            address_auths: [],
                         },
                         active: {
                             weight_threshold: 2,
                             account_auths: [
                                 ["1.2.441503", 1],
-                                ["1.2.477163", 1]
+                                ["1.2.477163", 1],
                             ],
                             key_auths: [
                                 [
                                     "BTS517Q7o3TgYnsaduUwLRUekPdHzu1cgx9LtskoRJghJ8yeo19eR",
-                                    1
-                                ]
+                                    1,
+                                ],
                             ],
-                            address_auths: []
+                            address_auths: [],
                         },
-                        extensions: []
-                    }
-                ]
+                        extensions: [],
+                    },
+                ],
             ],
             extensions: [],
-            signatures: []
+            signatures: [],
         };
         return Apis.instance(
             "wss://eu.nodes.bitshares.ws",

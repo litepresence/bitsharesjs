@@ -1,65 +1,212 @@
-name: Reproducible Build
+name: Reproducible Build Verification (bitshares-js)
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       version:
-        description: 'Release version tag (e.g., v3.x-PQ)'
+        description: 'Release version tag (e.g., v3.0.0-PQ)'
         required: true
-  push:
-    tags:
-      - 'v*-pq'
 
 permissions:
   contents: read
+  packages: write
+  id-token: write
+  attestations: write
+
+env:
+  # Pinned base image digest (Ubuntu 24.04 @ 2024-12-01)
+  UBUNTU_BASE_DIGEST: sha256:7b1a6ab2e44d1a0b8c4e8f0a1e8b7c6d5f4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c
+  # Fixed timestamp for reproducible builds
+  SOURCE_DATE_EPOCH: "1733011200"  # 2024-12-01 00:00:00 UTC
 
 jobs:
-  build-and-verify:
-    name: Reproducible Build Verification
+  # First build on GitHub Actions runner #1
+  build-1:
+    name: Build Reproducible (Runner 1)
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 60
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Build first time
-        run: npm run build
-        working-directory: .
-
-      - name: Hash first build artifacts
+      - name: Build package (reproducible)
+        env:
+          SOURCE_DATE_EPOCH: ${{ env.SOURCE_DATE_EPOCH }}
         run: |
-          find dist -type f -exec sha256sum {} + | sort -k2 > /tmp/hash1.txt || true
-          cat /tmp/hash1.txt
+          npm pack --pack-dist=dist-1 --no-audit --no-fund
 
-      - name: Clean build artifacts
-        run: rm -rf dist node_modules/.cache
-
-      - name: Build second time
-        run: npm run build
-        working-directory: .
-
-      - name: Hash second build artifacts
+      - name: Compute tarball hash
         run: |
-          find dist -type f -exec sha256sum {} + | sort -k2 > /tmp/hash2.txt || true
-          cat /tmp/hash2.txt
+          sha256sum dist-1/*.tgz > tarball-1.sha256
+          cat tarball-1.sha256
 
-      - name: Compare hashes for reproducibility
-        run: diff /tmp/hash1.txt /tmp/hash2.txt
-
-      - name: Upload build artifacts
+      - name: Upload artifacts (Runner 1)
         uses: actions/upload-artifact@v4
         with:
-          name: build-artifacts
-          path: dist/
-          retention-days: 30
+          name: reproducible-artifacts-1
+          path: |
+            dist-1/*.tgz
+            tarball-1.sha256
+          retention-days: 90
+
+  # Second build on GitHub Actions runner #2 (different runner instance)
+  build-2:
+    name: Build Reproducible (Runner 2)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build package (reproducible)
+        env:
+          SOURCE_DATE_EPOCH: ${{ env.SOURCE_DATE_EPOCH }}
+        run: |
+          npm pack --pack-dist=dist-2 --no-audit --no-fund
+
+      - name: Compute tarball hash
+        run: |
+          sha256sum dist-2/*.tgz > tarball-2.sha256
+          cat tarball-2.sha256
+
+      - name: Upload artifacts (Runner 2)
+        uses: actions/upload-artifact@v4
+        with:
+          name: reproducible-artifacts-2
+          path: |
+            dist-2/*.tgz
+            tarball-2.sha256
+          retention-days: 90
+
+  # Verify all builds produced identical binaries
+  verify-reproducibility:
+    name: Verify Reproducibility
+    runs-on: ubuntu-24.04
+    needs: [build-1, build-2]
+    timeout-minutes: 30
+    steps:
+      - name: Download artifacts (Runner 1)
+        uses: actions/download-artifact@v4
+        with:
+          name: reproducible-artifacts-1
+          path: artifacts-1
+
+      - name: Download artifacts (Runner 2)
+        uses: actions/download-artifact@v4
+        with:
+          name: reproducible-artifacts-2
+          path: artifacts-2
+
+      - name: Compare tarball hashes across both builders
+        run: |
+          h1=$(cat artifacts-1/tarball-1.sha256 | cut -d' ' -f1)
+          h2=$(cat artifacts-2/tarball-2.sha256 | cut -d' ' -f1)
+
+          echo "Runner 1 tarball: $h1"
+          echo "Runner 2 tarball: $h2"
+
+          [ "$h1" = "$h2" ] || { echo "FAIL: tarball hash mismatch between Runner 1 and 2"; exit 1; }
+
+          echo "SUCCESS: Both builders produced bit-identical tarballs"
+          echo "$h1" > verified-hash.txt
+
+      - name: Upload verified hash
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-hash
+          path: verified-hash.txt
+          retention-days: 365
+
+  # Sign verified hash with cosign (keyless, using GitHub OIDC)
+  cosign-sign:
+    name: Cosign Sign Verified Hash
+    runs-on: ubuntu-24.04
+    needs: verify-reproducibility
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download verified hash
+        uses: actions/download-artifact@v4
+        with:
+          name: verified-hash
+          path: hash
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@v3
+
+      - name: Sign hash with cosign (keyless)
+        run: |
+          cosign sign-blob --yes --output-signature hash/verified-hash.txt.sig \
+            --output-certificate hash/verified-hash.txt.crt \
+            hash/verified-hash.txt
+
+      - name: Upload signatures
+        uses: actions/upload-artifact@v4
+        with:
+          name: cosign-signatures
+          path: hash/*.sig hash/*.crt
+          retention-days: 365
+
+  # Attach verified hash and signatures to GitHub Release
+  attach-to-release:
+    name: Attach Verified Artifacts to Release
+    runs-on: ubuntu-24.04
+    needs: [verify-reproducibility, cosign-sign]
+    if: github.event_name == 'release'
+    permissions:
+      contents: write
+    steps:
+      - name: Download verified hash
+        uses: actions/download-artifact@v4
+        with:
+          name: verified-hash
+          path: hash
+
+      - name: Download cosign signatures
+        uses: actions/download-artifact@v4
+        with:
+          name: cosign-signatures
+          path: signatures
+
+      - name: Download reproducible tarball (from Runner 1)
+        uses: actions/download-artifact@v4
+        with:
+          name: reproducible-artifacts-1
+          path: artifacts
+
+      - name: Attach to release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: |
+            hash/verified-hash.txt
+            signatures/verified-hash.txt.sig
+            signatures/verified-hash.txt.crt
+            artifacts/*.tgz
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

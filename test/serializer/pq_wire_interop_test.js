@@ -36,7 +36,7 @@ describe("core/JS PQ wire interop (AX-J1)", function() {
         assert.equal(ops.signed_transaction.toHex(trx), fixtures.signed_transaction_pq);
     });
 
-    it("unblind_to_pq_account matches core", function() {
+    it("unblind_to_pq_account_operation matches core", function() {
         const op = {
             fee: {amount: 0, asset_id: "1.3.0"},
             amount: {amount: 1000000, asset_id: "1.3.0"},
@@ -45,7 +45,7 @@ describe("core/JS PQ wire interop (AX-J1)", function() {
             pq_memo_key: [0, PQ_KEY],
             blinding_factor: Buffer.alloc(32)
         };
-        assert.equal(ops.unblind_to_pq_account.toHex(op), fixtures.unblind_to_pq_account);
+        assert.equal(ops.unblind_to_pq_account_operation.toHex(op), fixtures.unblind_to_pq_account);
     });
 
     it("account_migrate_pq matches core", function() {

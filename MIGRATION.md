@@ -166,6 +166,23 @@ account's authority from secp256k1 to ML-DSA-87 / ML-KEM-1024 keys at the hard
 fork (consensus-gated). Build, sign and broadcast it as a normal transaction
 once the chain activates it (Gate G1).
 
+### Operation serializer key rename (3.x-PQ pre-release)
+
+The JS serializer key for the `unblind_to_pq_account` operation (tag 78) was
+renamed to `unblind_to_pq_account_operation` to match the C++ core type name.
+The old name is kept as a deprecated alias during the 3.x-PQ pre-release window.
+
+```js
+// Before (deprecated):
+const op = ChainTypes.operations.unblind_to_pq_account;
+// After (canonical, matches C++ core):
+const op = ChainTypes.operations.unblind_to_pq_account_operation;
+```
+
+The deprecated alias `unblind_to_pq_account` will be removed in the next major
+version. Update integrations to use `unblind_to_pq_account_operation` before
+then.
+
 ## 9. Migration checklist
 
 - [ ] Derive PQ keys from the existing brainkey (BSIP-138).

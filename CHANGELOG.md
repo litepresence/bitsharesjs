@@ -53,6 +53,10 @@ follow the migration guide (`MIGRATION.md`).
 - Minimum TLS version is 1.3 for node RPC/WebSocket endpoints; non-PQ groups
   are disabled.
 - Dependencies were pinned; lockfiles committed.
+- Operation serializer key `unblind_to_pq_account` renamed to
+  `unblind_to_pq_account_operation` to match C++ core (tag 78). The old name
+  is kept as a deprecated alias during the 3.x-PQ pre-release window; update
+  integrations to use `unblind_to_pq_account_operation` (see `MIGRATION.md`).
 
 ## v0.4.0
 - Add AccountLogin class

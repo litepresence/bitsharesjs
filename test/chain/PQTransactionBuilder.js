@@ -6,7 +6,11 @@ import ChainTypes from "../../lib/chain/src/ChainTypes";
 
 describe("PQTransactionBuilder", function() {
     describe("operation registration", function() {
-        it("unblind_to_pq_account is registered in ChainTypes with id 78", function() {
+        it("unblind_to_pq_account_operation is registered in ChainTypes with id 78", function() {
+            assert.equal(ChainTypes.operations.unblind_to_pq_account_operation, 78);
+        });
+
+        it("deprecated alias unblind_to_pq_account still resolves to id 78", function() {
             assert.equal(ChainTypes.operations.unblind_to_pq_account, 78);
         });
 
@@ -23,9 +27,13 @@ describe("PQTransactionBuilder", function() {
             assert.equal(typeof ops.account_migrate_pq.toHex, "function");
         });
 
-        it("unblind_to_pq_account is available in the serializer ops", function() {
-            assert.ok(ops.unblind_to_pq_account);
-            assert.equal(typeof ops.unblind_to_pq_account.toHex, "function");
+        it("unblind_to_pq_account_operation is available in the serializer ops", function() {
+            assert.ok(ops.unblind_to_pq_account_operation);
+            assert.equal(typeof ops.unblind_to_pq_account_operation.toHex, "function");
+        });
+
+        it("deprecated alias unblind_to_pq_account resolves to the same serializer", function() {
+            assert.equal(ops.unblind_to_pq_account, ops.unblind_to_pq_account_operation);
         });
 
         it("serializes account_migrate_pq with PQ authority keys", function() {
@@ -66,7 +74,25 @@ describe("PQTransactionBuilder", function() {
             assert.equal(ops.account_migrate_pq.toHex(back), hex);
         });
 
-        it("serializes unblind_to_pq_account", function() {
+        it("serializes unblind_to_pq_account_operation", function() {
+            const memoKey = Buffer.alloc(2592, 0x03); // ML-DSA-87, tag 0
+            const object = ops.unblind_to_pq_account_operation.fromObject({
+                fee: {amount: 0, asset_id: 0},
+                amount: {amount: 1000, asset_id: 0},
+                inputs: [],
+                to: "1.2.124",
+                pq_memo_key: [0, memoKey],
+                blinding_factor: Buffer.alloc(32, 0x04)
+            });
+            const hex = ops.unblind_to_pq_account_operation.toHex(object);
+            const back = ops.unblind_to_pq_account_operation.fromHex(hex);
+            assert.equal(back.to, 124);
+            assert.deepEqual(back.blinding_factor, Buffer.alloc(32, 0x04));
+            // round-trip through hex preserves the wire format
+            assert.equal(ops.unblind_to_pq_account_operation.toHex(back), hex);
+        });
+
+        it("deprecated alias serializes identically", function() {
             const memoKey = Buffer.alloc(2592, 0x03); // ML-DSA-87, tag 0
             const object = ops.unblind_to_pq_account.fromObject({
                 fee: {amount: 0, asset_id: 0},
@@ -76,12 +102,7 @@ describe("PQTransactionBuilder", function() {
                 pq_memo_key: [0, memoKey],
                 blinding_factor: Buffer.alloc(32, 0x04)
             });
-            const hex = ops.unblind_to_pq_account.toHex(object);
-            const back = ops.unblind_to_pq_account.fromHex(hex);
-            assert.equal(back.to, 124);
-            assert.deepEqual(back.blinding_factor, Buffer.alloc(32, 0x04));
-            // round-trip through hex preserves the wire format
-            assert.equal(ops.unblind_to_pq_account.toHex(back), hex);
+            assert.equal(ops.unblind_to_pq_account.toHex(object), ops.unblind_to_pq_account_operation.toHex(object));
         });
     });
 

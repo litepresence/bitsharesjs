@@ -1,6 +1,7 @@
 import {TransactionBuilder} from "../../lib";
 import {ops} from "../../lib/serializer";
 import {PublicKeyVariant} from "../../lib/ecc";
+import {buildPqKeyAuths} from "../../lib/chain/pq-authority";
 import assert from "assert";
 import ChainTypes from "../../lib/chain/src/ChainTypes";
 
@@ -161,6 +162,67 @@ describe("PQTransactionBuilder", function() {
             const builder = new TransactionBuilder();
             builder.signed = true;
             assert.throws(() => builder.add_pq_signature(new (require("../../lib/ecc/src/SignatureVariant").default)(1, Buffer.alloc(32), Buffer.alloc(5))));
+        });
+    });
+
+    describe("buildPqKeyAuths", function() {
+        const mldsaKey = PublicKeyVariant.fromObject([0, Buffer.alloc(2592, 0x01)]);
+        const slhdsaKey = PublicKeyVariant.fromObject([2, Buffer.alloc(32, 0x02)]);
+
+        it("builds [[tag, data], weight] pairs from PublicKeyVariant instances", function() {
+            const auths = buildPqKeyAuths([mldsaKey], [1]);
+            assert.deepEqual(auths, [[[0, Buffer.alloc(2592, 0x01)], 1]]);
+        });
+
+        it("builds multiple keys with different weights", function() {
+            const auths = buildPqKeyAuths([mldsaKey, slhdsaKey], [1, 2]);
+            assert.deepEqual(auths[0], [[0, Buffer.alloc(2592, 0x01)], 1]);
+            assert.deepEqual(auths[1], [[2, Buffer.alloc(32, 0x02)], 2]);
+        });
+
+        it("accepts [tag, data] pairs instead of PublicKeyVariant", function() {
+            const auths = buildPqKeyAuths([[0, Buffer.alloc(2592, 0x01)]], [5]);
+            assert.deepEqual(auths, [[[0, Buffer.alloc(2592, 0x01)], 5]]);
+        });
+
+        it("uses zero weight for undefined weight", function() {
+            const auths = buildPqKeyAuths([mldsaKey], [undefined]);
+            assert.deepEqual(auths[0][1], 0);
+        });
+
+        it("throws when keys is not an array", function() {
+            assert.throws(() => buildPqKeyAuths(null, []));
+        });
+
+        it("throws when weights is not an array", function() {
+            assert.throws(() => buildPqKeyAuths([], null));
+        });
+
+        it("throws when keys and weights lengths differ", function() {
+            assert.throws(() => buildPqKeyAuths([mldsaKey], [1, 2]));
+        });
+    });
+
+    describe("TransactionBuilder.addPqKeyAuth", function() {
+        it("collects PQ key auths", function() {
+            const builder = new TransactionBuilder();
+            const key = PublicKeyVariant.fromObject([0, Buffer.alloc(2592, 0x01)]);
+            builder.addPqKeyAuth(key, 5);
+            const auths = builder.getPqKeyAuths();
+            assert.equal(auths.length, 1);
+            assert.equal(auths[0][0], key);
+            assert.equal(auths[0][1], 5);
+        });
+
+        it("rejects non-PublicKeyVariant", function() {
+            const builder = new TransactionBuilder();
+            assert.throws(() => builder.addPqKeyAuth({type: 0, data: Buffer.alloc(5)}, 1));
+        });
+
+        it("rejects negative weight", function() {
+            const builder = new TransactionBuilder();
+            const key = PublicKeyVariant.fromObject([0, Buffer.alloc(2592, 0x01)]);
+            assert.throws(() => builder.addPqKeyAuth(key, -1));
         });
     });
 });

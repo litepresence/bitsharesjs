@@ -34,7 +34,8 @@ describe("PQ variant serializer types", function() {
             const cases = [
                 [0, Buffer.alloc(2592, 0x01)], // ML-DSA-87
                 [1, Buffer.alloc(1952, 0x02)], // ML-DSA-65
-                [2, Buffer.alloc(64, 0x03)], // SLH-DSA
+                // SLH-DSA: parameter-set byte 0x03 then 32 bytes
+                [2, Buffer.concat([Buffer.from([0x03]), Buffer.alloc(32, 0x03)])],
                 [3, Buffer.alloc(32, 0x04)] // SHA-256 commitment
             ];
             const ser = new Serializer("test_pk", {key: types.public_key_variant});
@@ -53,22 +54,29 @@ describe("PQ variant serializer types", function() {
             const sig = new SignatureVariant(0, keyRef, data);
             const expected = sig.toBuffer();
             const ser = new Serializer("test_sig", {sig: types.signature_variant});
-            const hex = ser.toHex({sig: [0, Buffer.concat([keyRef, data])]});
+            const hex = ser.toHex({sig: [0, keyRef, data]});
             assert.equal(hex, expected.toString("hex"));
             const back = ser.fromHex(hex);
             assert.equal(back.sig[0], 0);
-            assert.deepEqual(Buffer.from(back.sig[1]).slice(0, 32), keyRef);
-            assert.deepEqual(Buffer.from(back.sig[1]).slice(32), data);
+            assert.deepEqual(Buffer.from(back.sig[1]), keyRef);
+            assert.deepEqual(Buffer.from(back.sig[2]), data);
         });
 
         it("accepts the hybrid signature tag 3", function() {
             const keyRef = Buffer.alloc(32, 0x03);
             const data = Buffer.alloc(4692, 0x06);
             const ser = new Serializer("test_sig", {sig: types.signature_variant});
-            const back = ser.fromHex(ser.toHex({sig: [3, Buffer.concat([keyRef, data])]}));
+            const back = ser.fromHex(ser.toHex({sig: [3, keyRef, data]}));
             assert.equal(back.sig[0], 3);
-            assert.deepEqual(Buffer.from(back.sig[1]).slice(0, 32), keyRef);
-            assert.deepEqual(Buffer.from(back.sig[1]).slice(32), data);
+            assert.deepEqual(Buffer.from(back.sig[1]), keyRef);
+            assert.deepEqual(Buffer.from(back.sig[2]), data);
+        });
+
+        it("rejects a wrong-size signature for the tag", function() {
+            const ser = new Serializer("test_sig", {sig: types.signature_variant});
+            assert.throws(() =>
+                ser.toHex({sig: [0, Buffer.alloc(32), Buffer.alloc(5)]})
+            );
         });
     });
 });

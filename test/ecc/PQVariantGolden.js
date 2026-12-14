@@ -51,12 +51,11 @@ describe("PQVariant golden fixtures", function() {
         const keyRef = Buffer.alloc(32, 0x01);
         const sig = new SignatureVariant(0, keyRef, data);
         const hex = sig.toHex();
-        // varint32(0)=00, varint32(4659)=b324
+        // BSIP-137 exact size: tag(1) || key_ref(32) || sig(4627)
         assert.equal(hex.slice(0, 2), "00");
-        assert.equal(hex.slice(2, 6), "b324"); // varint(4659)
-        assert.equal(hex.length, 6 + 64 + data.length * 2);
-        assert.equal(hex.slice(6), keyRef.toString("hex") + data.toString("hex"));
-        assert.equal(sig.toBuffer().length, 1 + 2 + 32 + 4627);
+        assert.equal(hex.slice(2, 66), keyRef.toString("hex"));
+        assert.equal(hex.slice(66), data.toString("hex"));
+        assert.equal(sig.toBuffer().length, 1 + 32 + 4627);
     });
 
     it("hybrid signature (tag 3, 4692B) golden wire structure", function() {
@@ -64,10 +63,10 @@ describe("PQVariant golden fixtures", function() {
         const keyRef = Buffer.alloc(32, 0x03);
         const sig = new SignatureVariant(3, keyRef, data);
         const hex = sig.toHex();
-        // varint32(3)=03, varint32(4724)=e424
+        // exact size: tag(1) || key_ref(32) || sig(4692)
         assert.equal(hex.slice(0, 2), "03");
-        assert.equal(hex.length, 6 + 64 + data.length * 2);
-        assert.equal(hex.slice(6), keyRef.toString("hex") + data.toString("hex"));
+        assert.equal(hex.slice(2, 66), keyRef.toString("hex"));
+        assert.equal(hex.slice(66), data.toString("hex"));
     });
 
     it("all four key tags round-trip through their golden wire bytes", function() {

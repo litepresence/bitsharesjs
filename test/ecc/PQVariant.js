@@ -114,23 +114,25 @@ describe("PQVariant", function() {
         });
     });
 
-    describe("SignatureVariant varbytes", function() {
+    describe("SignatureVariant exact-size encoding", function() {
         it("serializes ML-DSA-87 signature with tag 0 || key_ref(32) || sig", function() {
             const keyRef = Buffer.alloc(32, 0x01);
             const data = Buffer.alloc(4627, 0x05);
             const sig = new SignatureVariant(0, keyRef, data);
             const buf = sig.toBuffer();
-            // varint32(0)=1 byte, varint32(4659)=2 bytes, key_ref=32, sig=4627
-            assert.equal(buf.length, 1 + 2 + 32 + 4627);
+            // BSIP-137: tag(1) || key_ref(32) || sig(4627), no length prefix
+            assert.equal(buf.length, 1 + 32 + 4627);
             assert.equal(buf.readUInt8(0), 0);
-            assert.deepEqual(buf.slice(3), Buffer.concat([keyRef, data]));
+            assert.deepEqual(buf.slice(1), Buffer.concat([keyRef, data]));
         });
 
         it("round-trips every canonical signature tag through fromBuffer", function() {
+            const slh = Buffer.alloc(7856, 0x00);
+            slh[0] = 0x03; // SLH-DSA-128s parameter set
             const cases = [
                 [0, Buffer.alloc(4627, 0x05)], // ML-DSA-87
                 [1, Buffer.alloc(3309, 0x06)], // ML-DSA-65 (reserved)
-                [2, Buffer.alloc(7856, 0x07)], // SLH-DSA-128s
+                [2, slh], // SLH-DSA-128s
                 [3, Buffer.alloc(4692, 0x08)] // Hybrid
             ];
             for (const [type, data] of cases) {

@@ -84,6 +84,21 @@ describe("PQ brainkey derivation (WP-J2 AX-J2, BSIP-138)", function () {
         );
     });
 
+    it("encodeVaruint handles high account_index values (2^28+1, 2^32-1)", function () {
+        // 2^28 + 1 = 0x10000001 -> LEB128: 0x81 0x80 0x80 0x80 0x01
+        assert.deepEqual(
+            brainKeyPq.encodeVaruint(268435457),
+            Buffer.from([0x81, 0x80, 0x80, 0x80, 0x01]),
+            "varuint(2^28+1) must use unsigned shift, not sign-extended"
+        );
+        // 2^32 - 1 = 0xFFFFFFFF -> LEB128: 0xFF 0xFF 0xFF 0xFF 0x0F
+        assert.deepEqual(
+            brainKeyPq.encodeVaruint(4294967295),
+            Buffer.from([0xff, 0xff, 0xff, 0xff, 0x0f]),
+            "varuint(2^32-1) must not overflow signed 32-bit shift"
+        );
+    });
+
     it("rejects negative account_index", function () {
         assert.throws(() => brainKeyPq.encodeVaruint(-1));
     });

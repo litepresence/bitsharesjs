@@ -102,4 +102,42 @@ describe("PQ brainkey derivation (WP-J2 AX-J2, BSIP-138)", function () {
     it("rejects negative account_index", function () {
         assert.throws(() => brainKeyPq.encodeVaruint(-1));
     });
+
+    it("extraEntropy produces different seeds than deterministic", function () {
+        const extraEntropy = Buffer.from(
+            "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20",
+            "hex"
+        );
+        const deterministic = brainKeyPq.derivePqSeeds(brainkey, chainId, 0, "owner");
+        const withEntropy = brainKeyPq.derivePqSeeds(
+            brainkey,
+            chainId,
+            0,
+            "owner",
+            extraEntropy
+        );
+        // Same brainkey, same role, but different extraEntropy → different seeds
+        assert.notDeepEqual(deterministic.mldsaSeed, withEntropy.mldsaSeed);
+        assert.notDeepEqual(deterministic.mlkemSeed, withEntropy.mlkemSeed);
+    });
+
+    it("extraEntropy of same value is deterministic", function () {
+        const extraEntropy = Buffer.from(
+            "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20",
+            "hex"
+        );
+        const a = brainKeyPq.derivePqSeeds(brainkey, chainId, 0, "owner", extraEntropy);
+        const b = brainKeyPq.derivePqSeeds(brainkey, chainId, 0, "owner", extraEntropy);
+        assert.deepEqual(a.mldsaSeed, b.mldsaSeed);
+        assert.deepEqual(a.mlkemSeed, b.mlkemSeed);
+    });
+
+    it("rejects non-32-byte extraEntropy", function () {
+        assert.throws(() =>
+            brainKeyPq.derivePqSeeds(brainkey, chainId, 0, "owner", Buffer.alloc(16))
+        );
+        assert.throws(() =>
+            brainKeyPq.derivePqSeeds(brainkey, chainId, 0, "owner", Buffer.alloc(64))
+        );
+    });
 });

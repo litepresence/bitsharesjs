@@ -77,8 +77,8 @@ describe("PQ crypto (WP-J2 AX-J2)", function () {
     });
 
     describe("PQ policy tier", function () {
-        it("defaults to verification tier", function () {
-            assert.equal(pq.getPolicyTier(), "verification");
+        it("defaults to high-value tier", function () {
+            assert.equal(pq.getPolicyTier(), "high-value");
         });
 
         it("blocks ML-DSA signing in high-value tier", async function () {
@@ -89,7 +89,7 @@ describe("PQ crypto (WP-J2 AX-J2)", function () {
                 /blocked in 'high-value' tier/
             );
             // Restore for other tests.
-            pq.setPolicyTier("verification");
+            pq.setPolicyTier("high-value");
         });
     });
 

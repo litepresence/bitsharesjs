@@ -48,6 +48,7 @@ describe("PQ crypto (WP-J2 AX-J2)", function () {
 
     describe("ML-DSA-87 (@noble/post-quantum)", function () {
         it("signs and verifies a message", async function () {
+            pq.setPolicyTier("verification");
             const {secretKey, publicKey} = await pq.mldsa87Keygen();
             assert.equal(
                 publicKey.length,
@@ -66,6 +67,7 @@ describe("PQ crypto (WP-J2 AX-J2)", function () {
         });
 
         it("rejects a tampered signature", async function () {
+            pq.setPolicyTier("verification");
             const {secretKey, publicKey} = await pq.mldsa87Keygen();
             const message = Buffer.from("tamper me", "utf8");
             const signature = await pq.mldsa87Sign(secretKey, message);
@@ -73,6 +75,7 @@ describe("PQ crypto (WP-J2 AX-J2)", function () {
             tampered[0] ^= 0xff;
             const ok = await pq.mldsa87Verify(publicKey, message, tampered);
             assert.equal(ok, false);
+            pq.setPolicyTier("high-value");
         });
     });
 

@@ -1,3 +1,4 @@
+import "regenerator-runtime/runtime";
 import {brainKeyPq} from "../../lib/ecc";
 import assert from "assert";
 
@@ -138,6 +139,50 @@ describe("PQ brainkey derivation (WP-J2 AX-J2, BSIP-138)", function () {
         );
         assert.throws(() =>
             brainKeyPq.derivePqSeeds(brainkey, chainId, 0, "owner", Buffer.alloc(64))
+        );
+    });
+
+    it("mlkem1024KeygenFromSeed produces deterministic keys from seed", async function () {
+        const seed = Buffer.from(
+            "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f40",
+            "hex"
+        );
+        const keys1 = await brainKeyPq.mlkem1024KeygenFromSeed(seed);
+        const keys2 = await brainKeyPq.mlkem1024KeygenFromSeed(seed);
+        assert.deepEqual(keys1.ek, keys2.ek);
+        assert.deepEqual(keys1.dk, keys2.dk);
+    });
+
+    it("mldsa87KeygenFromSeed produces deterministic keys from seed", async function () {
+        const seed = Buffer.from(
+            "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20",
+            "hex"
+        );
+        const keys1 = await brainKeyPq.mldsa87KeygenFromSeed(seed);
+        const keys2 = await brainKeyPq.mldsa87KeygenFromSeed(seed);
+        assert.deepEqual(keys1.secretKey, keys2.secretKey);
+        assert.deepEqual(keys1.publicKey, keys2.publicKey);
+    });
+
+    it("mlkem1024KeygenFromSeed rejects non-64-byte seed", async function () {
+        await assert.rejects(
+            brainKeyPq.mlkem1024KeygenFromSeed(Buffer.alloc(32)),
+            /ML-KEM-1024 seed must be a 64-byte Buffer/
+        );
+        await assert.rejects(
+            brainKeyPq.mlkem1024KeygenFromSeed(Buffer.alloc(128)),
+            /ML-KEM-1024 seed must be a 64-byte Buffer/
+        );
+    });
+
+    it("mldsa87KeygenFromSeed rejects non-32-byte seed", async function () {
+        await assert.rejects(
+            brainKeyPq.mldsa87KeygenFromSeed(Buffer.alloc(16)),
+            /ML-DSA-87 seed must be a 32-byte Buffer/
+        );
+        await assert.rejects(
+            brainKeyPq.mldsa87KeygenFromSeed(Buffer.alloc(64)),
+            /ML-DSA-87 seed must be a 32-byte Buffer/
         );
     });
 });

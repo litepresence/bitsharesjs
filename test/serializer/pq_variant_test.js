@@ -43,11 +43,11 @@ describe("PQ variant serializer types", function () {
             const cases = [
                 [0, Buffer.alloc(2592, 0x01)], // ML-DSA-87
                 [1, Buffer.alloc(1952, 0x02)], // ML-DSA-65
-                // SLH-DSA: parameter-set byte 0x03 then 32 bytes
+                // SLH-DSA: parameter-set byte 0x00 (128s) then 32 bytes
                 [
                     2,
                     Buffer.concat([
-                        Buffer.from([0x03]),
+                        Buffer.from([0x00]),
                         Buffer.alloc(32, 0x03),
                     ]),
                 ],

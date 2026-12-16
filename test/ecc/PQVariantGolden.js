@@ -30,15 +30,6 @@ describe("PQVariant golden fixtures", function () {
         assert.equal(hex.slice(2), data.toString("hex"));
     });
 
-    it("ML-DSA-65 (tag 1, 1952B) golden wire structure", function () {
-        const data = Buffer.alloc(1952, 0x04);
-        const pk = new PublicKeyVariant(1, data);
-        const hex = pk.toHex();
-        assert.equal(hex.slice(0, 2), "01");
-        assert.equal(hex.length, 2 + data.length * 2);
-        assert.equal(hex.slice(2), data.toString("hex"));
-    });
-
     it("SHA-256 commitment (tag 3, 32B) golden wire bytes", function () {
         const pk = new PublicKeyVariant(3, COMMIT_DATA);
         // uint8(3) = 03, then data
@@ -72,12 +63,11 @@ describe("PQVariant golden fixtures", function () {
         assert.equal(hex.slice(66), data.toString("hex"));
     });
 
-    it("all four key tags round-trip through their golden wire bytes", function () {
+    it("all three canonical key tags round-trip through their golden wire bytes", function () {
         const cases = [
-            [0, Buffer.alloc(2592, 0x01)],
-            [1, Buffer.alloc(1952, 0x02)],
-            [2, Buffer.alloc(64, 0x05)],
-            [3, COMMIT_DATA],
+            [0, Buffer.alloc(2592, 0x01)], // ML-DSA-87
+            [2, Buffer.alloc(64, 0x05)],   // SLH-DSA
+            [3, COMMIT_DATA],               // SHA-256 commitment
         ];
         for (const [type, data] of cases) {
             const pk = new PublicKeyVariant(type, data);

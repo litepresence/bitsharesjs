@@ -20,7 +20,6 @@ describe("PQVariant", function () {
         it("round-trips every canonical key tag through fromBuffer", function () {
             const cases = [
                 [0, Buffer.alloc(2592, 0x02)], // ML-DSA-87
-                [1, Buffer.alloc(1952, 0x03)], // ML-DSA-65 (reserved)
                 [2, Buffer.alloc(64, 0x04)], // SLH-DSA
                 [3, Buffer.alloc(32, 0x05)], // SHA-256 commitment
             ];
@@ -30,6 +29,14 @@ describe("PQVariant", function () {
                 assert.equal(back.type, type);
                 assert.deepEqual(back.data, data);
             }
+        });
+
+        it("rejects reserved tag 1 (ML-DSA-65) fromBuffer", function () {
+            const buf = Buffer.concat([
+                Buffer.from([1]),
+                Buffer.alloc(1952, 0x03),
+            ]);
+            assert.throws(() => PublicKeyVariant.fromBuffer(buf), /ML-DSA-65/);
         });
 
         it("does not reserve tag 0 for legacy secp256k1", function () {
@@ -65,7 +72,6 @@ describe("PQVariant", function () {
     describe("PublicKeyVariant base58 (per-algorithm prefix + SHA-384)", function () {
         const cases = [
             ["BTSMLD", 0, Buffer.alloc(2592, 0x01)],
-            ["BTSMLD65", 1, Buffer.alloc(1952, 0x02)],
             ["BTSLHS", 2, Buffer.alloc(64, 0x03)],
             ["BTSCOM", 3, Buffer.alloc(32, 0x04)],
         ];
@@ -82,12 +88,9 @@ describe("PQVariant", function () {
             });
         }
 
-        it("matches BTSMLD65 before BTSMLD when decoding", function () {
-            const pk = new PublicKeyVariant(1, Buffer.alloc(1952, 0x02));
-            const str = pk.toPublicKeyString();
-            assert.equal(str.slice(0, 7), "BTSMLD6");
-            const back = PublicKeyVariant.fromPublicKeyString(str);
-            assert.equal(back.type, 1);
+        it("rejects BTSMLD65 prefix (reserved tag 1)", function () {
+            // Creating a PublicKeyVariant with tag 1 throws in the constructor
+            assert.throws(() => new PublicKeyVariant(1, Buffer.alloc(1952, 0x02)), /ML-DSA-65/);
         });
 
         it("encodes ML-KEM key with BTSKEM prefix", function () {
@@ -148,7 +151,6 @@ describe("PQVariant", function () {
             slh[0] = 0x03; // SLH-DSA-128s parameter set
             const cases = [
                 [0, Buffer.alloc(4627, 0x05)], // ML-DSA-87
-                [1, Buffer.alloc(3309, 0x06)], // ML-DSA-65 (reserved)
                 [2, slh], // SLH-DSA-128s
                 [3, Buffer.alloc(4692, 0x08)], // Hybrid
             ];
@@ -159,6 +161,17 @@ describe("PQVariant", function () {
                 assert.equal(back.type, type);
                 assert.deepEqual(back.sig, data);
             }
+        });
+
+        it("rejects reserved tag 1 (ML-DSA-65) fromBuffer", function () {
+            const keyRef = Buffer.alloc(32, 0x01);
+            const sig = Buffer.alloc(3309, 0x06);
+            const buf = Buffer.concat([
+                Buffer.from([1]),
+                keyRef,
+                sig,
+            ]);
+            assert.throws(() => SignatureVariant.fromBuffer(buf), /ML-DSA-65/);
         });
 
         it("isPQ flags PQ types", function () {

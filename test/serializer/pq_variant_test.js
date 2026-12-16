@@ -62,6 +62,53 @@ describe("PQ variant serializer types", function () {
                 assert.deepEqual(Buffer.from(back.key[1]), data);
             }
         });
+
+        it("round-trips authority with two PQ keys byte-identically (Deepseek JS-03)", function () {
+            // Two ML-DSA-87 keys (same tag 0, different data) in pq_key_auths map.
+            // The map validate must not treat same-tag entries as duplicates.
+            const pk1 = Buffer.alloc(2592, 0x01);
+            const pk2 = Buffer.alloc(2592, 0x02);
+            const authSer = new Serializer("test_auth", {
+                weight_threshold: types.uint64,
+                account_auths: types.map(types.protocol_id_type("account"), types.uint64),
+                key_auths: types.map(types.public_key, types.uint64),
+                address_auths: types.map(types.address, types.uint64),
+                pq_key_auths: types.pq_gated(types.map(types.public_key_variant, types.uint16)),
+            });
+            const obj = {
+                weight_threshold: 1,
+                account_auths: [],
+                key_auths: [],
+                address_auths: [],
+                pq_key_auths: [
+                    [[0, pk1], 10],
+                    [[0, pk2], 20],
+                ],
+            };
+            const hex = authSer.toHex(obj);
+            const back = authSer.fromHex(hex);
+            assert.equal(back.pq_key_auths.length, 2);
+            assert.deepEqual(back.pq_key_auths[0][0], [0, pk1]);
+            assert.deepEqual(back.pq_key_auths[0][1], 10);
+            assert.deepEqual(back.pq_key_auths[1][0], [0, pk2]);
+            assert.deepEqual(back.pq_key_auths[1][1], 20);
+            // Re-serializing must produce byte-identical output
+            assert.equal(authSer.toHex(back), hex);
+        });
+
+        it("rejects wrong-size PQ key data (bounded codec)", function () {
+            const ser = new Serializer("test_pk", {
+                key: types.public_key_variant,
+            });
+            // ML-DSA-87 requires exactly 2592 bytes; 100 bytes must be rejected
+            assert.throws(() =>
+                ser.toHex({key: [0, Buffer.alloc(100, 0x01)]})
+            );
+            // SHA-256 commitment requires exactly 32 bytes; 64 bytes must be rejected
+            assert.throws(() =>
+                ser.toHex({key: [3, Buffer.alloc(64, 0x01)]})
+            );
+        });
     });
 
     describe("Types.signature_variant", function () {

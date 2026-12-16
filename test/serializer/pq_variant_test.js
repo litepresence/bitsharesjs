@@ -101,5 +101,17 @@ describe("PQ variant serializer types", function () {
                 ser.toHex({sig: [0, Buffer.alloc(32), Buffer.alloc(5)]})
             );
         });
+
+        it("accepts absent signature tag 0xFF", function () {
+            const ser = new Serializer("test_sig", {
+                sig: types.signature_variant,
+            });
+            const keyRef = Buffer.alloc(32, 0x01);
+            const hex = ser.toHex({sig: [0xFF, keyRef, Buffer.alloc(0)]});
+            const back = ser.fromHex(hex);
+            assert.equal(back.sig[0], 0xFF);
+            assert.deepEqual(Buffer.from(back.sig[1]), keyRef);
+            assert.deepEqual(Buffer.from(back.sig[2]), Buffer.alloc(0));
+        });
     });
 });

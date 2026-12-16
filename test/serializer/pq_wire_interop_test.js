@@ -1,4 +1,4 @@
-import {ops} from "../../lib/serializer";
+import {ops, types} from "../../lib/serializer";
 import assert from "assert";
 import fixtures from "../fixtures/pq_wire_interop.json";
 
@@ -8,6 +8,9 @@ import fixtures from "../fixtures/pq_wire_interop.json";
 // tooling/build_pq_wire_interop.sh, which packs the same values with the C++
 // protocol serializer in the current PQ format. A mismatch here means the
 // generated operations.js or a hand-written PQ type no longer matches core.
+//
+// All PQ-format tests run under Types.scoped_pq_format("current", ...) because
+// the default wire format is legacy (R5-JS-01).
 describe("core/JS PQ wire interop (AX-J1)", function () {
     const PQ_KEY = Buffer.alloc(2592, 0x11); // ML-DSA-87 tag 0
 
@@ -20,7 +23,11 @@ describe("core/JS PQ wire interop (AX-J1)", function () {
     };
 
     it("authority with pq_key_auths matches core", function () {
-        assert.equal(ops.authority.toHex(authority), fixtures.authority_pq);
+        const hex = types.scoped_pq_format(
+            "current",
+            () => ops.authority.toHex(authority)
+        );
+        assert.equal(hex, fixtures.authority_pq);
     });
 
     it("signed_transaction with a PQ signature matches core", function () {
@@ -33,10 +40,11 @@ describe("core/JS PQ wire interop (AX-J1)", function () {
             signatures: [],
             pq_signatures: [[0, Buffer.alloc(32), Buffer.alloc(4627, 0x42)]],
         };
-        assert.equal(
-            ops.signed_transaction.toHex(trx),
-            fixtures.signed_transaction_pq
+        const hex = types.scoped_pq_format(
+            "current",
+            () => ops.signed_transaction.toHex(trx)
         );
+        assert.equal(hex, fixtures.signed_transaction_pq);
     });
 
     it("unblind_to_pq_account_operation matches core", function () {
@@ -48,10 +56,11 @@ describe("core/JS PQ wire interop (AX-J1)", function () {
             pq_memo_key: [0, PQ_KEY],
             blinding_factor: Buffer.alloc(32),
         };
-        assert.equal(
-            ops.unblind_to_pq_account_operation.toHex(op),
-            fixtures.unblind_to_pq_account
+        const hex = types.scoped_pq_format(
+            "current",
+            () => ops.unblind_to_pq_account_operation.toHex(op)
         );
+        assert.equal(hex, fixtures.unblind_to_pq_account);
     });
 
     it("account_migrate_pq matches core", function () {
@@ -64,15 +73,16 @@ describe("core/JS PQ wire interop (AX-J1)", function () {
             migrate_address_auths: false,
             address_keys: [],
         };
-        assert.equal(
-            ops.account_migrate_pq.toHex(op),
-            fixtures.account_migrate_pq
+        const hex = types.scoped_pq_format(
+            "current",
+            () => ops.account_migrate_pq.toHex(op)
         );
+        assert.equal(hex, fixtures.account_migrate_pq);
     });
 
     it("decodes the core fixture bytes back through the JS serializer", function () {
-        const back = ops.account_migrate_pq.fromHex(
-            fixtures.account_migrate_pq
+        const back = types.scoped_pq_format("current", () =>
+            ops.account_migrate_pq.fromHex(fixtures.account_migrate_pq)
         );
         assert.equal(back.account, 3);
         assert.equal(back.owner.weight_threshold, 1);

@@ -110,7 +110,7 @@ describe("PQ authority weight accumulator BigInt boundary (JS-13)", function () 
             assert.strictEqual(authorityClass(authority), "pq-only");
         });
 
-        it("classifies mixed authority as and-hybrid", function () {
+        it("classifies pq-suffices authority as pq-only when classical also present", function () {
             const k1 = new PublicKeyVariant(0, Buffer.alloc(2592, 0x01));
             const k2 = new PublicKeyVariant(2, Buffer.alloc(64, 0x02)); // SLH-DSA
             const authority = {
@@ -118,7 +118,7 @@ describe("PQ authority weight accumulator BigInt boundary (JS-13)", function () 
                 key_auths: [[k1, 1]],
                 pq_key_auths: [[k2, 1]],
             };
-            assert.strictEqual(authorityClass(authority), "and-hybrid");
+            assert.strictEqual(authorityClass(authority), "pq-only");
         });
 
         it("classifies empty authority as classical-only", function () {

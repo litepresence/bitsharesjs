@@ -67,6 +67,32 @@ describe("PQVariant", function () {
         it("rejects non-buffer data", function () {
             assert.throws(() => new PublicKeyVariant(0, "not-a-buffer"));
         });
+
+        it("round-trips two PQ keys together (authority pq_key_auths)", function () {
+            // Simulate an authority's pq_key_auths array: [[key1, weight1], [key2, weight2]]
+            const k1 = new PublicKeyVariant(0, Buffer.alloc(2592, 0x01)); // ML-DSA-87
+            const k2 = new PublicKeyVariant(2, Buffer.alloc(64, 0x04));   // SLH-DSA
+            const keys = [k1, k2];
+
+            // Serialize both keys together as they would appear in authority pq_key_auths
+            const wire = Buffer.concat([
+                Buffer.from([k1.type]), k1.data,
+                Buffer.from([k2.type]), Buffer.from([0x01]), k2.data, // pset 0x01 = SLH-DSA-256s (64-byte key)
+            ]);
+
+            // Deserialize both keys back
+            const back1 = PublicKeyVariant.fromBuffer(
+                wire.slice(0, 1 + k1.data.length)
+            );
+            const back2 = PublicKeyVariant.fromBuffer(
+                wire.slice(1 + k1.data.length)
+            );
+
+            assert.equal(back1.type, 0);
+            assert.deepEqual(back1.data, k1.data);
+            assert.equal(back2.type, 2);
+            assert.deepEqual(back2.data, k2.data);
+        });
     });
 
     describe("PublicKeyVariant base58 (per-algorithm prefix + SHA-384)", function () {

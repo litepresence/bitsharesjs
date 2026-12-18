@@ -66,6 +66,8 @@
         "test/*",
         "tools/*",
         "docs/*",
+        "cyclonedx.json",
+        "sbom.json",
         ".babelrc",
         ".eslintrc",
         ".prettierignore",

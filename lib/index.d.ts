@@ -235,6 +235,8 @@ export namespace pq {
         signature: Buffer | BufferLike,
         context?: Buffer | BufferLike
     ): Promise<boolean>;
+    /** BSIP-149 ECDSA canary verification. Returns {ok, reason}. */
+    function verifyEcdsaCanary(): Promise<{ok: boolean; reason: string}>;
 }
 
 export namespace pqMemo {
@@ -519,6 +521,44 @@ export class TransactionBuilder {
     sign(private_key: PrivateKey): Promise<void>;
     serialize(): any;
     toObject(): any;
+
+    /** Post-quantum methods (BTS-PQ-1 / WP-J2) */
+
+    /**
+     * Collect a PQ key auth for later inclusion in an authority object.
+     * Use `buildPqKeyAuths` from `pq-authority` to convert collected
+     * keys into `[[tag, data], weight]` entries for `pq_key_auths`.
+     *
+     * @param key - PQ public key (ML-DSA-87, SLH-DSA, etc.)
+     * @param weight - key weight
+     */
+    addPqKeyAuth(key: any, weight: number): void;
+
+    /** Return collected PQ key auths as [[PublicKeyVariant, weight], ...]. */
+    getPqKeyAuths(): any[];
+
+    /**
+     * Build and add an account_migrate_pq operation (BSIP-137 / WP-C2).
+     * Migrates an account's authority to post-quantum keys.
+     *
+     * @param account - account id or name (1.2.x)
+     * @param options - {owner, active, new_memo_key, fee?, migrate_address_auths?, address_keys?}
+     *   owner / active: authority objects ({weight_threshold, account_auths,
+     *   key_auths, address_auths, pq_key_auths}) or null to leave unchanged.
+     *   new_memo_key: a PublicKeyVariant (or [tag, data]) or null.
+     *   migrate_address_auths / address_keys: optional address-key migration.
+     */
+    add_account_migrate_pq_operation(
+        account: string,
+        options?: {
+            owner?: any;
+            active?: any;
+            new_memo_key?: any;
+            fee?: any;
+            migrate_address_auths?: boolean;
+            address_keys?: any[];
+        }
+    ): void;
 }
 
 export namespace ChainTypes {

@@ -2,11 +2,11 @@ import {PublicKeyVariant, SignatureVariant} from "../../lib/ecc";
 import assert from "assert";
 import {ChainConfig} from "bitsharesjs-ws";
 
-// Golden fixtures: deterministic wire bytes for the varbytes format
-// [varint32 tag][varint32 length][raw data]. Tag numbers match core's
-// pq_public_key_type / pq_signature_type. The ML-DSA-87 case mirrors
-// bitshares-core tests/fixtures/wire/cases.json case 7
-// (pq_public_key_mldsa87: tag 0, data 0x42 * 32), so a mismatch here means
+// Golden fixtures: deterministic wire bytes for the exact-size format
+// [uint8 tag][raw data]. Tag numbers match core's pq_public_key_type /
+// pq_signature_type. No varint length prefix is used. The ML-DSA-87 case
+// mirrors bitshares-core tests/fixtures/wire/cases.json case 7
+// (pq_public_key_mldsa87: tag 0, data 0x42 * 2592), so a mismatch here means
 // the JS tag table no longer matches core (AX-J1).
 describe("PQVariant golden fixtures", function () {
     before(function () {
@@ -16,7 +16,7 @@ describe("PQVariant golden fixtures", function () {
     const COMMIT_DATA = Buffer.from("06".repeat(32), "hex");
 
     it("matches core wire fixture case 7 (ML-DSA-87, tag 0)", function () {
-        const data = Buffer.from("42".repeat(32), "hex");
+        const data = Buffer.from("42".repeat(2592), "hex");
         const pk = new PublicKeyVariant(0, data);
         assert.equal(pk.toHex(), "00" + data.toString("hex"));
     });

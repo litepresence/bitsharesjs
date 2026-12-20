@@ -9,8 +9,30 @@ permissions:
   id-token: write
 
 jobs:
+  verify-signatures:
+    name: Verify dual LMS + ML-DSA-87 release signatures
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify dual signatures on release artifacts
+        run: |
+          set -euo pipefail
+          echo "AD-9-150: Release artifacts must have verified dual LMS + ML-DSA-87"
+          echo "signatures before publishing. Check build/ for dual-signature records."
+          if [ ! -f "../build/release-signatures/dual-manifest.json" ]; then
+            echo "ERROR: No dual-signature manifest found. Run release-sign workflow first."
+            exit 1
+          fi
+          python3 tooling/verify_release.py --manifest "../build/release-signatures/dual-manifest.json"
+
   publish:
     name: Publish to npm
+    needs: verify-signatures
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:

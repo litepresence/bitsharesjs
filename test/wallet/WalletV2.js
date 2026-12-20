@@ -81,15 +81,15 @@ describe("Wallet v2 (WP-J3 AX-J3, Section 7.2)", function () {
 
     it("unknown key raises KeyError", async function () {
         const p = walletPath("wallet3.json");
-        await WalletV2.create("pass", p);
+        await WalletV2.create("correct passphrase", p);
         const w = WalletV2.load(p);
-        await w.unlock("pass");
+        await w.unlock("correct passphrase");
         assert.throws(() => w.getPrivateKey(TEST_PUBKEY), KeyError);
     });
 
     it("locked operations raise before unlock", async function () {
         const p = walletPath("wallet4.json");
-        await WalletV2.create("pass", p);
+        await WalletV2.create("correct passphrase", p);
         const w = WalletV2.load(p);
         assert.throws(() => w.getPrivateKey(TEST_PUBKEY), WalletV2Locked);
         assert.throws(() => w.addKey(TEST_WIF, TEST_PUBKEY), WalletV2Locked);

@@ -12,7 +12,8 @@ import fixtures from "../fixtures/pq_wire_interop.json";
 // All PQ-format tests run under Types.scoped_pq_format("current", ...) because
 // the default wire format is legacy (R5-JS-01).
 describe("core/JS PQ wire interop (AX-J1)", function () {
-    const PQ_KEY = Buffer.alloc(2592, 0x11); // ML-DSA-87 tag 0
+    const PQ_KEY = Buffer.alloc(2592, 0x11); // ML-DSA-87 tag 0 (2592 bytes)
+    const PQ_KEM_KEY = Buffer.alloc(1568, 0x11); // ML-KEM-1024 tag 0 (1568 bytes)
 
     const authority = {
         weight_threshold: 1,
@@ -53,7 +54,7 @@ describe("core/JS PQ wire interop (AX-J1)", function () {
             amount: {amount: 1000000, asset_id: "1.3.0"},
             inputs: [],
             to: "1.2.3",
-            pq_memo_key: [0, PQ_KEY],
+            pq_memo_key: [0, PQ_KEM_KEY],
             blinding_factor: Buffer.alloc(32),
         };
         const hex = types.scoped_pq_format(
@@ -69,7 +70,7 @@ describe("core/JS PQ wire interop (AX-J1)", function () {
             account: "1.2.3",
             owner: authority,
             active: authority,
-            new_memo_key: [0, PQ_KEY],
+            new_memo_key: [0, PQ_KEM_KEY],
             migrate_address_auths: false,
             address_keys: [],
         };

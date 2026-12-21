@@ -50,15 +50,22 @@ describe("ECC", function () {
         it("sign", function () {
             this.timeout(10000);
             var private_key = PrivateKey.fromSeed("1");
-            return (() => {
-                var result = [];
-                for (var i = 0; i < 10; i++) {
-                    result.push(
-                        Signature.signBuffer(Buffer.alloc(i), private_key)
-                    );
-                }
-                return result;
-            })();
+            var result = [];
+            for (var i = 0; i < 10; i++) {
+                var buf = Buffer.alloc(i);
+                var sig = Signature.signBuffer(buf, private_key);
+                assert.equal(sig.toBuffer().length, 65);
+                assert.equal(
+                    sig.verifyBuffer(buf, private_key.toPublicKey()),
+                    true
+                );
+                assert.equal(
+                    sig.recoverPublicKeyFromBuffer(buf).toString(),
+                    private_key.toPublicKey().toString()
+                );
+                result.push(sig);
+            }
+            return result;
         });
 
         it("binary_encryption", function () {

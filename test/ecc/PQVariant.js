@@ -149,9 +149,17 @@ describe("PQVariant", function () {
             });
         }
 
-        it("rejects BTSMLD65 prefix (reserved tag 1)", function () {
-            // Creating a PublicKeyVariant with tag 1 throws in the constructor
-            assert.throws(() => new PublicKeyVariant(1, Buffer.alloc(1952, 0x02)), /ML-DSA-65/);
+        it("rejects BTSMLD65 public key strings with a reserved, not implemented error", function () {
+            // Tag 1 (ML-DSA-65) is recognized as reserved by the prefix table
+            // but decoding must fail before returning a PublicKeyVariant.
+            assert.throws(
+                () => PublicKeyVariant.fromPublicKeyString("BTSMLD65" + "1111"),
+                /reserved.*not implemented/i
+            );
+            assert.throws(
+                () => new PublicKeyVariant(1, Buffer.alloc(1952, 0x02)),
+                /reserved.*not implemented/i
+            );
         });
 
         it("encodes ML-KEM key with BTSKEM prefix", function () {

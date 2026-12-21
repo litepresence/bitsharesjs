@@ -47,8 +47,14 @@ describe("fee schedule / chain_parameters serialization", function () {
                 {name: "pq_confidential_disabled_time", value: 0},
             ],
         };
-        const hex = ops.chain_parameters.toHex(params);
-        const back = ops.chain_parameters.fromHex(hex);
+        const hex = types.scoped_pq_format(
+            "current",
+            () => ops.chain_parameters.toHex(params)
+        );
+        const back = types.scoped_pq_format(
+            "current",
+            () => ops.chain_parameters.fromHex(hex)
+        );
         assert.equal(back.witness_pay_vesting_seconds, 3600);
         assert.equal(back.extensions[7].name, "pq_confidential_disabled_time");
     });

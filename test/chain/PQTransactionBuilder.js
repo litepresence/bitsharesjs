@@ -1,5 +1,5 @@
 import {TransactionBuilder} from "../../lib";
-import {ops} from "../../lib/serializer";
+import {ops, types} from "../../lib/serializer";
 import {PublicKeyVariant} from "../../lib/ecc";
 import {buildPqKeyAuths} from "../../lib/chain/pq-authority";
 import assert from "assert";
@@ -50,7 +50,7 @@ describe("PQTransactionBuilder", function () {
             const ownerKey = Buffer.alloc(2592, 0x01); // ML-DSA-87, tag 0
             const activeKey = Buffer.alloc(2592, 0x02); // ML-DSA-87, tag 0
             const memoKey = Buffer.alloc(1568, 0x03); // ML-KEM-1024 EK
-            const object = ops.account_migrate_pq.fromObject({
+            const object = types.scoped_pq_format("current", () => ops.account_migrate_pq.fromObject({
                 fee: {amount: 0, asset_id: 0},
                 account: "1.2.123",
                 owner: {
@@ -70,9 +70,12 @@ describe("PQTransactionBuilder", function () {
                 new_memo_key: [0, memoKey],
                 migrate_address_auths: false,
                 address_keys: [],
-            });
-            const hex = ops.account_migrate_pq.toHex(object);
-            const back = ops.account_migrate_pq.fromHex(hex);
+            }));
+            const hex = types.scoped_pq_format(
+                "current",
+                () => ops.account_migrate_pq.toHex(object)
+            );
+            const back = types.scoped_pq_format("current", () => ops.account_migrate_pq.fromHex(hex));
             assert.equal(back.account, 123);
             assert.equal(back.owner.weight_threshold, 1);
             assert.equal(back.owner.pq_key_auths.length, 1);
@@ -85,7 +88,10 @@ describe("PQTransactionBuilder", function () {
             assert.deepEqual(back.new_memo_key[0], 0);
             assert.deepEqual(Buffer.from(back.new_memo_key[1]), memoKey);
             // round-trip through hex preserves the wire format
-            assert.equal(ops.account_migrate_pq.toHex(back), hex);
+            assert.equal(
+                types.scoped_pq_format("current", () => ops.account_migrate_pq.toHex(back)),
+                hex
+            );
         });
 
         it("serializes unblind_to_pq_account_operation", function () {
@@ -133,19 +139,22 @@ describe("PQTransactionBuilder", function () {
             const memoKey = PublicKeyVariant.fromKemPublicKey(
                 Buffer.alloc(1568, 0x03)
             );
-            builder.add_account_migrate_pq_operation("1.2.123", {
-                owner: {
-                    weight_threshold: 1,
-                    account_auths: [],
-                    key_auths: [],
-                    address_auths: [],
-                    pq_key_auths: [[[ownerKey.type, ownerKey.data], 1]],
-                },
-                new_memo_key: memoKey,
+            let op;
+            types.scoped_pq_format("current", () => {
+                builder.add_account_migrate_pq_operation("1.2.123", {
+                    owner: {
+                        weight_threshold: 1,
+                        account_auths: [],
+                        key_auths: [],
+                        address_auths: [],
+                        pq_key_auths: [[[ownerKey.type, ownerKey.data], 1]],
+                    },
+                    new_memo_key: memoKey,
+                });
+                op = builder.operations[0][1];
             });
             assert.equal(builder.operations.length, 1);
             assert.equal(builder.operations[0][0], 79);
-            const op = builder.operations[0][1];
             assert.equal(op.account, 123);
             assert.equal(op.owner.weight_threshold, 1);
             assert.equal(op.owner.pq_key_auths.length, 1);

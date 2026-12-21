@@ -63,7 +63,10 @@ describe("AR9-020: JS TransactionBuilder PQ signature wire emission", function (
             signatures: [],
             pq_signatures: [pqSig],
         };
-        const obj = ops.signed_transaction.toObject(trx);
+        const obj = types.scoped_pq_format(
+            "current",
+            () => ops.signed_transaction.toObject(trx)
+        );
         assert.equal(obj.pq_signatures.length, 1);
         assert.equal(obj.pq_signatures[0][0], 0);
         assert.deepEqual(Buffer.from(obj.pq_signatures[0][1]), PQ_KEY_REF);

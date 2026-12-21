@@ -24,7 +24,10 @@ describe("core/JS PQ wire interop (AX-J1)", function () {
     };
 
     it("default format emits gated PQ fields matching the latched core fixture", function () {
-        const hex = ops.authority.toHex(authority);
+        const hex = types.scoped_pq_format(
+            "current",
+            () => ops.authority.toHex(authority)
+        );
         assert.equal(hex, fixtures.authority_pq);
     });
 

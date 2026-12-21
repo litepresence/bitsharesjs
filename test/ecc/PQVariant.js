@@ -1,6 +1,13 @@
 import {PublicKeyVariant, SignatureVariant} from "../../lib/ecc";
 import assert from "assert";
 import {ChainConfig} from "bitsharesjs-ws";
+// Core-produced SLH-DSA-128s wire fixture: fc::raw::pack(pq_public_key_type)
+// = tag 2 || FIPS 205 pset 0x03 || 32-byte public key. The key bytes are the
+// NIST ACVP sample public key from
+// build/fixtures/core/slhdsa128s-keygen.json (backend openssl-3.5).
+const CORE_SLH128S_KEY_HEX =
+    "0203" +
+    "50DB57E8F03F02B7C670E4611F07C8CF3C91E93CD3E8586312337465D64B2056";
 
 describe("PQVariant", function () {
     before(function () {
@@ -68,16 +75,44 @@ describe("PQVariant", function () {
             assert.throws(() => new PublicKeyVariant(0, "not-a-buffer"));
         });
 
+        it("serializes both SLH-DSA parameter sets with the spec pset bytes", function () {
+            // FIPS 205 parameter-set bytes on the wire: 0x03 = SLH-DSA-128s
+            // (32-byte key), 0x07 = SLH-DSA-256s (64-byte key).
+            const slh128 = new PublicKeyVariant(2, Buffer.alloc(32, 0x04));
+            const wire128 = slh128.toBuffer();
+            assert.equal(wire128[0], 2);
+            assert.equal(wire128[1], 0x03);
+            assert.deepEqual(wire128.slice(2), slh128.data);
+            assert.equal(wire128.length, 2 + 32);
+
+            const slh256 = new PublicKeyVariant(2, Buffer.alloc(64, 0x04));
+            const wire256 = slh256.toBuffer();
+            assert.equal(wire256[0], 2);
+            assert.equal(wire256[1], 0x07);
+            assert.deepEqual(wire256.slice(2), slh256.data);
+            assert.equal(wire256.length, 2 + 64);
+        });
+
+        it("decodes the core-produced SLH-DSA-128s key fixture and asserts pset 0x03", function () {
+            const wire = Buffer.from(CORE_SLH128S_KEY_HEX, "hex");
+            assert.equal(wire.length, 2 + 32);
+            assert.equal(wire[0], 2); // SLH-DSA tag
+            assert.equal(wire[1], 0x03); // SLH-DSA-128s parameter set
+            const key = PublicKeyVariant.fromBuffer(wire);
+            assert.equal(key.type, 2);
+            assert.deepEqual(key.data, wire.slice(2));
+            assert.equal(key.toHex(), CORE_SLH128S_KEY_HEX.toLowerCase());
+        });
+
         it("round-trips two PQ keys together (authority pq_key_auths)", function () {
             // Simulate an authority's pq_key_auths array: [[key1, weight1], [key2, weight2]]
             const k1 = new PublicKeyVariant(0, Buffer.alloc(2592, 0x01)); // ML-DSA-87
-            const k2 = new PublicKeyVariant(2, Buffer.alloc(64, 0x04));   // SLH-DSA
-            const keys = [k1, k2];
+            const k2 = new PublicKeyVariant(2, Buffer.alloc(64, 0x04));   // SLH-DSA-256s
 
             // Serialize both keys together as they would appear in authority pq_key_auths
             const wire = Buffer.concat([
                 Buffer.from([k1.type]), k1.data,
-                Buffer.from([k2.type]), Buffer.from([0x01]), k2.data, // pset 0x01 = SLH-DSA-256s (64-byte key)
+                Buffer.from([k2.type]), Buffer.from([0x07]), k2.data, // pset 0x07 = SLH-DSA-256s (64-byte key)
             ]);
 
             // Deserialize both keys back

@@ -243,6 +243,99 @@ describe("PQVariant", function () {
             assert.throws(() => SignatureVariant.fromBuffer(buf), /ML-DSA-65/);
         });
 
+        it("constructor rejects signatures whose length does not match the tag", function () {
+            const keyRef = Buffer.alloc(32, 0x01);
+            // ML-DSA-87 requires exactly 4627 bytes.
+            assert.throws(
+                () => new SignatureVariant(0, keyRef, Buffer.alloc(10)),
+                /4627/
+            );
+            assert.throws(
+                () => new SignatureVariant(0, keyRef, Buffer.alloc(0)),
+                /4627/
+            );
+            assert.throws(
+                () => new SignatureVariant(3, keyRef, Buffer.alloc(10)),
+                /4692/
+            );
+            // Absent signature requires empty bytes, and non-empty absent data fails.
+            assert.doesNotThrow(
+                () => new SignatureVariant(0xff, keyRef, Buffer.alloc(0))
+            );
+            assert.throws(
+                () => new SignatureVariant(0xff, keyRef, Buffer.alloc(1)),
+                /empty/
+            );
+            // Unknown/reserved tags are rejected.
+            assert.throws(
+                () => new SignatureVariant(4, keyRef, Buffer.alloc(10)),
+                /unknown|unsupported/
+            );
+            assert.throws(
+                () => new SignatureVariant(1, keyRef, Buffer.alloc(3309)),
+                /reserved/
+            );
+        });
+
+        it("constructor validates SLH-DSA signature length against the pset byte", function () {
+            const keyRef = Buffer.alloc(32, 0x01);
+            // Valid SLH-DSA-128s (pset 0x03, total 7856) and SLH-DSA-256s
+            // (pset 0x07, total 29792).
+            const slh128 = Buffer.alloc(7856, 0x00);
+            slh128[0] = 0x03;
+            assert.doesNotThrow(
+                () => new SignatureVariant(2, keyRef, slh128)
+            );
+            const slh256 = Buffer.alloc(29792, 0x00);
+            slh256[0] = 0x07;
+            assert.doesNotThrow(
+                () => new SignatureVariant(2, keyRef, slh256)
+            );
+
+            // Pset/length mismatches and unsupported psets are rejected.
+            const badPset = Buffer.alloc(7856, 0x00);
+            badPset[0] = 0x05;
+            assert.throws(
+                () => new SignatureVariant(2, keyRef, badPset),
+                /SLH-DSA|parameter set|pset/
+            );
+            const badPset256 = Buffer.alloc(29792, 0x00);
+            badPset256[0] = 0x06;
+            assert.throws(
+                () => new SignatureVariant(2, keyRef, badPset256),
+                /SLH-DSA|parameter set|pset/
+            );
+            assert.throws(
+                () => new SignatureVariant(2, keyRef, Buffer.alloc(29792, 0x03)),
+                /expects 7856|29792/
+            );
+            assert.throws(
+                () => new SignatureVariant(2, keyRef, slh256.slice(0, 7856)),
+                /SLH-DSA|7856|29792|parameter set/
+            );
+            assert.throws(
+                () => new SignatureVariant(2, keyRef, Buffer.alloc(0)),
+                /SLH-DSA|parameter set|empty/
+            );
+        });
+
+        it("fromBuffer agrees with constructor validation for SLH-DSA and absent tags", function () {
+            const keyRef = Buffer.alloc(32, 0x01);
+            const slh = Buffer.alloc(7856, 0x00);
+            slh[0] = 0x03;
+            const wire = Buffer.concat([Buffer.from([2]), keyRef, slh]);
+            const back = SignatureVariant.fromBuffer(wire);
+            assert.equal(back.type, 2);
+            assert.deepEqual(back.sig, slh);
+
+            const bad = Buffer.concat([
+                Buffer.from([2]),
+                keyRef,
+                Buffer.concat([Buffer.from([0x04]), Buffer.alloc(7855, 0x00)]),
+            ]);
+            assert.throws(() => SignatureVariant.fromBuffer(bad));
+        });
+
         it("isPQ flags PQ types", function () {
             assert.equal(
                 new SignatureVariant(

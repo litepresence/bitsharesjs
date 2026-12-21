@@ -42,12 +42,11 @@ describe("PQ variant serializer types", function () {
         it("accepts every canonical PQ key tag", function () {
             const cases = [
                 [0, Buffer.alloc(2592, 0x01)], // ML-DSA-87
-                [1, Buffer.alloc(1952, 0x02)], // ML-DSA-65
-                // SLH-DSA: parameter-set byte 0x00 (128s) then 32 bytes
+                // SLH-DSA-128s: FIPS 205 parameter-set byte 0x03 then 32 bytes
                 [
                     2,
                     Buffer.concat([
-                        Buffer.from([0x00]),
+                        Buffer.from([0x03]),
                         Buffer.alloc(32, 0x03),
                     ]),
                 ],

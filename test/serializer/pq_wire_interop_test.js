@@ -88,6 +88,6 @@ describe("core/JS PQ wire interop (AX-J1)", function () {
         assert.equal(back.account, 3);
         assert.equal(back.owner.weight_threshold, 1);
         assert.deepEqual(Buffer.from(back.owner.pq_key_auths[0][0][1]), PQ_KEY);
-        assert.deepEqual(Buffer.from(back.new_memo_key[1]), PQ_KEY);
+        assert.deepEqual(Buffer.from(back.new_memo_key[1]), PQ_KEM_KEY);
     });
 });

@@ -9,8 +9,8 @@ import fixtures from "../fixtures/pq_wire_interop.json";
 // protocol serializer in the current PQ format. A mismatch here means the
 // generated operations.js or a hand-written PQ type no longer matches core.
 //
-// All PQ-format tests run under Types.scoped_pq_format("current", ...) because
-// the default wire format is legacy (R5-JS-01).
+// The default wire format is current (AR9-019): gated PQ fields serialize
+// without a scope wrapper, while legacy is opted into per-scope for replay.
 describe("core/JS PQ wire interop (AX-J1)", function () {
     const PQ_KEY = Buffer.alloc(2592, 0x11); // ML-DSA-87 tag 0 (2592 bytes)
     const PQ_KEM_KEY = Buffer.alloc(1568, 0x11); // ML-KEM-1024 tag 0 (1568 bytes)
@@ -22,6 +22,11 @@ describe("core/JS PQ wire interop (AX-J1)", function () {
         address_auths: [],
         pq_key_auths: [[[0, PQ_KEY], 1]],
     };
+
+    it("default format emits gated PQ fields matching the latched core fixture", function () {
+        const hex = ops.authority.toHex(authority);
+        assert.equal(hex, fixtures.authority_pq);
+    });
 
     it("authority with pq_key_auths matches core", function () {
         const hex = types.scoped_pq_format(

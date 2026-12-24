@@ -14,9 +14,9 @@ describe("ECDSA Canary Verification (BSIP-149)", () => {
     it("should verify published canary signature", () => {
         const result = verifyEcdsaCanary();
         assert.strictEqual(
-            result,
+            result.ok,
             true,
-            "Canary verification should pass with current published vectors"
+            "Canary verification should pass with current published vectors: " + result.reason
         );
     });
 });

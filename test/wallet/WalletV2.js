@@ -97,7 +97,7 @@ describe("Wallet v2 (WP-J3 AX-J3, Section 7.2)", function () {
 
     it("file format version and kdf params", async function () {
         const p = walletPath("wallet5.json");
-        await WalletV2.create("pass", p);
+        await WalletV2.create("correct passphrase", p);
         const data = JSON.parse(fs.readFileSync(p, "utf8"));
         assert.equal(data.version, 2);
         assert.equal(data.kdf, "argon2id");
@@ -116,7 +116,7 @@ describe("Wallet v2 (WP-J3 AX-J3, Section 7.2)", function () {
             [TEST_PUBKEY_2]: TEST_WIF_2,
         });
         const p = walletPath("imported.json");
-        const w = await WalletV2.importV1(v1, "v1-pass", "v2-pass", p);
+        const w = await WalletV2.importV1(v1, "v1-passphrase", "v2-passphrase", p);
         assert.equal(w.locked, false);
         assert.equal(w.getPrivateKey(TEST_PUBKEY), TEST_WIF);
         assert.equal(w.getPrivateKey(TEST_PUBKEY_2), TEST_WIF_2);

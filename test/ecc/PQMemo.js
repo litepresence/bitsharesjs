@@ -89,7 +89,7 @@ describe("PQ crypto (WP-J2 AX-J2)", function () {
             const {secretKey} = await pq.mldsa87Keygen();
             await assert.rejects(
                 pq.mldsa87Sign(secretKey, Buffer.from("x")),
-                /blocked in 'high-value' tier/
+                /blocked in 'high-value' tier/i
             );
             // Restore for other tests.
             pq.setPolicyTier("high-value");
@@ -183,35 +183,50 @@ describe("PQ crypto (WP-J2 AX-J2)", function () {
             );
         });
 
-        it("hybrid flag changes context but still round-trips", async function () {
+        it("rejects hybrid encoding explicitly", async function () {
             const {ek: recipientEk, dk: recipientDk} =
                 await pq.mlkem1024Keygen();
             const message = Buffer.from("hybrid memo", "utf8");
-            const encoded = await pqMemo.encodePQMemo(recipientEk, message, {
-                hybrid: true,
-            });
-            const decoded = await pqMemo.decodePQMemo(
-                encoded,
-                recipientDk,
-                recipientEk,
-                {hybrid: true}
-            );
-            assert.deepEqual(decoded, message);
-        });
 
-        it("mismatched hybrid flag fails to decode", async function () {
-            const {ek: recipientEk, dk: recipientDk} =
-                await pq.mlkem1024Keygen();
-            const encoded = await pqMemo.encodePQMemo(
-                recipientEk,
-                Buffer.from("x"),
-                {hybrid: true}
+            await assert.rejects(
+                pqMemo.encodePQMemo(recipientEk, message, {hybrid: true}),
+                /hybrid memo not supported in JS/i
             );
             await assert.rejects(
-                pqMemo.decodePQMemo(encoded, recipientDk, recipientEk, {
-                    hybrid: false,
-                })
+                pqMemo.encodePQMemoRaw(recipientEk, message, {hybrid: true}),
+                /hybrid memo not supported in JS/i
             );
+
+            const encoded = await pqMemo.encodePQMemo(recipientEk, message);
+            await assert.rejects(
+                pqMemo.decodePQMemo(encoded, recipientDk, recipientEk, {
+                    hybrid: true,
+                }),
+                /hybrid memo not supported in JS/i
+            );
+        });
+
+        it("raw payload embeds the 33 zero-byte sender classical pubkey", async function () {
+            const {ek: recipientEk} = await pq.mlkem1024Keygen();
+            const message = Buffer.from("raw layout", "utf8");
+            const nonce = Buffer.alloc(12, 0x24);
+            const raw = await pqMemo.encodePQMemoRaw(recipientEk, message, {
+                nonce,
+            });
+
+            // version(1) || from_ek(1568) || ct(1568) ||
+            // sender_classical_pub(33) || nonce(12) || ct_and_tag(4+len+16)
+            assert.equal(
+                raw.length,
+                1 + 1568 + 1568 + 33 + 12 + 4 + message.length + 16
+            );
+            assert.equal(raw[0], pqMemo.PQ_MEMO_VERSION);
+            assert.deepEqual(
+                raw.subarray(3137, 3170),
+                Buffer.alloc(33, 0),
+                "sender_classical_pub is 33 zero bytes in pure-PQ mode"
+            );
+            assert.deepEqual(raw.subarray(3170, 3182), nonce);
         });
     });
 });

@@ -42,9 +42,30 @@ describe("AR9-020: JS TransactionBuilder PQ signature wire emission", function (
             "current",
             () => ops.signed_transaction.toHex(trx)
         );
-        // Wire format: tag(1) || key_ref(32) || sig(4627) = 4660 bytes hex
-        assert.equal(hex.length, 2 + 64 + 4627 * 2);
-        assert.equal(hex.slice(0, 2), "00"); // tag 0 = ML-DSA-87
+        // Exact wire encoding:
+        //   ref_block_num uint16 LE           0100
+        //   ref_block_prefix uint32 LE        39300000
+        //   expiration uint32 LE              00b95569 (2026-01-01T00:00:00Z)
+        //   operations array length varint    00
+        //   extensions set length varint      00
+        //   signatures array length varint    00
+        //   pq_signatures array length varint 01
+        //   tag 0                             00
+        //   key_ref 32 bytes                  01 * 32
+        //   ML-DSA-87 sig 4627 bytes          42 * 4627
+        const expected =
+            "0100" +
+            "39300000" +
+            "00b95569" +
+            "00" +
+            "00" +
+            "00" +
+            "01" +
+            "00" +
+            "01".repeat(32) +
+            "42".repeat(4627);
+        assert.equal(hex, expected);
+        assert.equal(hex.length, 9348);
     });
 
     it("TransactionBuilder accepts PQ signatures and serializes them", function () {

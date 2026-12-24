@@ -1,8 +1,36 @@
 import assert from "assert";
-import {ops} from "../../lib/serializer";
+import {ops, types} from "../../lib/serializer";
 
 describe("fee schedule / chain_parameters serialization", function () {
     it("serializes chain_parameters with all PQ extensions", function () {
+        const extensions = {
+            updatable_htlc_options: {
+                max_timeout_secs: 86400,
+                max_preimage_size: 4096,
+            },
+            custom_authority_options: {
+                max_custom_authority_lifetime_seconds: 2592000,
+                max_custom_authorities_per_account: 50,
+                max_custom_authorities_per_account_op: 20,
+                max_custom_authority_restrictions: 10,
+            },
+            market_fee_network_percent: 2500,
+            maker_fee_discount_percent: 500,
+            pq_signature_data_fee: 100000,
+            maximum_signature_data_size: 10000,
+            pq_serialization_active: true,
+            disabled_pq_schemes: 2,
+            pq_emergency_sunset: false,
+            pq_authority_deadline: 1767225600,
+            pq_witness_deadline: 1767225600,
+            pq_protected_profile_active: true,
+            pq_migration_percent: 55,
+            pq_exit_window_seconds: 7776000,
+            pq_activation_block_num: 123456,
+            pq_confidential_disabled_time: 1700000000,
+            pq_canary_public_key: "02deadbeef",
+            pq_canary_signature: "30440220cafe",
+        };
         const params = {
             current_fees: {
                 parameters: [],
@@ -29,23 +57,13 @@ describe("fee schedule / chain_parameters serialization", function () {
             count_non_member_votes: true,
             allow_non_member_whitelists: false,
             witness_pay_per_block: 100000,
-            witness_pay_vesting_seconds: 3600,
             worker_budget_per_day: 50000000,
             max_predicate_opcode: 10,
             fee_liquidation_threshold: 100000000,
             accounts_per_fee_scale: 1000,
             account_fee_scale_bitshifts: 4,
             max_authority_depth: 4,
-            extensions: [
-                {name: "pq_authority_deadline", value: 1767225600},
-                {name: "pq_witness_deadline", value: 1767225600},
-                {name: "pq_emergency_sunset", value: false},
-                {name: "pq_serialization_active", value: true},
-                {name: "pq_protected_profile_active", value: true},
-                {name: "disabled_pq_schemes", value: 0},
-                {name: "pq_exit_window_seconds", value: 7776000},
-                {name: "pq_confidential_disabled_time", value: 0},
-            ],
+            extensions,
         };
         const hex = types.scoped_pq_format(
             "current",
@@ -55,7 +73,20 @@ describe("fee schedule / chain_parameters serialization", function () {
             "current",
             () => ops.chain_parameters.fromHex(hex)
         );
-        assert.equal(back.witness_pay_vesting_seconds, 3600);
-        assert.equal(back.extensions[7].name, "pq_confidential_disabled_time");
+        const backObj = types.scoped_pq_format(
+            "current",
+            () => ops.chain_parameters.toObject(back)
+        );
+        // witness_pay_vesting_seconds is not in core's FC_REFLECT or wire format.
+        assert.equal(back.witness_pay_vesting_seconds, undefined);
+        assert.ok(backObj.extensions);
+        for (const key of Object.keys(extensions)) {
+            assert.deepEqual(
+                backObj.extensions[key],
+                extensions[key],
+                `extension ${key} must round-trip`
+            );
+        }
+        assert.deepEqual(Object.keys(backObj.extensions).sort(), Object.keys(extensions).sort());
     });
 });

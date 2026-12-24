@@ -31,7 +31,6 @@ describe("governance serialization", function () {
                 count_non_member_votes: true,
                 allow_non_member_whitelists: false,
                 witness_pay_per_block: 100000,
-                witness_pay_vesting_seconds: 3600,
                 worker_budget_per_day: 50000000,
                 max_predicate_opcode: 10,
                 fee_liquidation_threshold: 100000000,
@@ -43,6 +42,12 @@ describe("governance serialization", function () {
         };
         const hex = ops.committee_member_update_global_parameters.toHex(op);
         const back = ops.committee_member_update_global_parameters.fromHex(hex);
-        assert.equal(back.new_parameters.witness_pay_vesting_seconds, 3600);
+        // witness_pay_vesting_seconds is not reflected by core's chain_parameters.
+        assert.equal(
+            back.new_parameters.witness_pay_vesting_seconds,
+            undefined
+        );
+        assert.equal(back.new_parameters.block_interval, 5);
+        assert.equal(back.new_parameters.maximum_witness_count, 21);
     });
 });

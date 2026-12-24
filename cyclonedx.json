@@ -3,7 +3,7 @@
   "specVersion": "1.6",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-19T00:00:00Z",
+    "timestamp": "2026-12-24T00:00:00Z",
     "tools": [
       {
         "name": "generate_cbom.py",
@@ -397,7 +397,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "f4c55cdf16b0ab58a5743ed7f5acb723f4964ca726e11c0bf18e64fe6400734f"
+          "content": "29f755af6227a443d648c03178505afd9341eee9abc8078c9755bb8e21fae8e8"
         }
       ],
       "licenses": [
@@ -531,7 +531,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "f4c55cdf16b0ab58a5743ed7f5acb723f4964ca726e11c0bf18e64fe6400734f"
+          "content": "29f755af6227a443d648c03178505afd9341eee9abc8078c9755bb8e21fae8e8"
         }
       ],
       "licenses": [
@@ -594,7 +594,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "772a90b02d2a6d8dbceb857c5323fcbfa100a94d643df22baac1bccc4e6beeb4"
+          "content": "d85abee4c1dfb98305175ad49c84b2853f46e46f71cfe4e51989f5a12d174e24"
         }
       ],
       "licenses": [
@@ -705,6 +705,522 @@
         {
           "name": "cbom:file",
           "value": "lib/ecc/src/pq.js"
+        },
+        {
+          "name": "cbom:repository",
+          "value": "bitshares-js"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "secp256k1/ECDH (legacy)",
+      "version": "Node.js crypto (AES-256-GCM / SHA-384 / HKDF-SHA-384)",
+      "description": "FIPS 186-3 / SEC 1 legacy key agreement (deprecated, hybrid memos)",
+      "hashes": [],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cbom:crypto-asset",
+          "value": "true"
+        },
+        {
+          "name": "cbom:algorithm",
+          "value": "secp256k1/ECDH (legacy)"
+        },
+        {
+          "name": "cbom:spec",
+          "value": "FIPS 186-3 / SEC 1"
+        },
+        {
+          "name": "cbom:role",
+          "value": "legacy key agreement (deprecated, hybrid memos)"
+        },
+        {
+          "name": "cbom:backend",
+          "value": "Node.js crypto (AES-256-GCM / SHA-384 / HKDF-SHA-384)"
+        },
+        {
+          "name": "cbom:kat_status",
+          "value": "PASS"
+        },
+        {
+          "name": "cbom:priority",
+          "value": "P0-Blocking (deprecate)"
+        },
+        {
+          "name": "cbom:section",
+          "value": "algorithm-inventory"
+        },
+        {
+          "name": "cbom:file",
+          "value": "lib/ecc/src/ecc.js"
+        },
+        {
+          "name": "cbom:repository",
+          "value": "bitshares-js"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "AES-256-CBC (legacy)",
+      "version": "Node.js crypto (AES-256-GCM / SHA-384 / HKDF-SHA-384)",
+      "description": "FIPS 197 / SP 800-38C legacy symmetric encryption (deprecated memos)",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "099490f638dfa35361accae902bc6e0b0b802cc592e59d2cacd57818fc6d4293"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cbom:crypto-asset",
+          "value": "true"
+        },
+        {
+          "name": "cbom:algorithm",
+          "value": "AES-256-CBC (legacy)"
+        },
+        {
+          "name": "cbom:spec",
+          "value": "FIPS 197 / SP 800-38C"
+        },
+        {
+          "name": "cbom:role",
+          "value": "legacy symmetric encryption (deprecated memos)"
+        },
+        {
+          "name": "cbom:backend",
+          "value": "Node.js crypto (AES-256-GCM / SHA-384 / HKDF-SHA-384)"
+        },
+        {
+          "name": "cbom:kat_status",
+          "value": "PASS"
+        },
+        {
+          "name": "cbom:priority",
+          "value": "P0-Blocking (deprecate)"
+        },
+        {
+          "name": "cbom:section",
+          "value": "algorithm-inventory"
+        },
+        {
+          "name": "cbom:file",
+          "value": "lib/ecc/src/aes.js"
+        },
+        {
+          "name": "cbom:repository",
+          "value": "bitshares-js"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "SLH-DSA",
+      "version": "@noble/post-quantum 0.7.1 (ESM, WASM-capable)",
+      "description": "FIPS 205 SLH-DSA signature family (agility slot)",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "69a2ef86c702af322f4def4683aa1c99e3bf3a31c05f0e5c1ca440571852b04e"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cbom:crypto-asset",
+          "value": "true"
+        },
+        {
+          "name": "cbom:algorithm",
+          "value": "SLH-DSA"
+        },
+        {
+          "name": "cbom:spec",
+          "value": "FIPS 205"
+        },
+        {
+          "name": "cbom:role",
+          "value": "SLH-DSA signature family (agility slot)"
+        },
+        {
+          "name": "cbom:backend",
+          "value": "@noble/post-quantum 0.7.1 (ESM, WASM-capable)"
+        },
+        {
+          "name": "cbom:kat_status",
+          "value": "SKIP"
+        },
+        {
+          "name": "cbom:priority",
+          "value": "P1"
+        },
+        {
+          "name": "cbom:section",
+          "value": "algorithm-inventory"
+        },
+        {
+          "name": "cbom:file",
+          "value": "lib/ecc/src/pq.js"
+        },
+        {
+          "name": "cbom:repository",
+          "value": "bitshares-js"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "SHA-1",
+      "version": "Node.js crypto (AES-256-GCM / SHA-384 / HKDF-SHA-384)",
+      "description": "FIPS 180-4 legacy hash (deprecated)",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0ff382645f7a573dcf99bcf69cafd6b4374c43bbd2ba4c73d40bd5eb80a2a6be"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cbom:crypto-asset",
+          "value": "true"
+        },
+        {
+          "name": "cbom:algorithm",
+          "value": "SHA-1"
+        },
+        {
+          "name": "cbom:spec",
+          "value": "FIPS 180-4"
+        },
+        {
+          "name": "cbom:role",
+          "value": "legacy hash (deprecated)"
+        },
+        {
+          "name": "cbom:backend",
+          "value": "Node.js crypto (AES-256-GCM / SHA-384 / HKDF-SHA-384)"
+        },
+        {
+          "name": "cbom:kat_status",
+          "value": "PASS"
+        },
+        {
+          "name": "cbom:priority",
+          "value": "P1"
+        },
+        {
+          "name": "cbom:section",
+          "value": "algorithm-inventory"
+        },
+        {
+          "name": "cbom:file",
+          "value": "lib/ecc/src/hash.js"
+        },
+        {
+          "name": "cbom:repository",
+          "value": "bitshares-js"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "SHA-256",
+      "version": "Node.js crypto (AES-256-GCM / SHA-384 / HKDF-SHA-384)",
+      "description": "FIPS 180-4 legacy hash",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0ff382645f7a573dcf99bcf69cafd6b4374c43bbd2ba4c73d40bd5eb80a2a6be"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cbom:crypto-asset",
+          "value": "true"
+        },
+        {
+          "name": "cbom:algorithm",
+          "value": "SHA-256"
+        },
+        {
+          "name": "cbom:spec",
+          "value": "FIPS 180-4"
+        },
+        {
+          "name": "cbom:role",
+          "value": "legacy hash"
+        },
+        {
+          "name": "cbom:backend",
+          "value": "Node.js crypto (AES-256-GCM / SHA-384 / HKDF-SHA-384)"
+        },
+        {
+          "name": "cbom:kat_status",
+          "value": "PASS"
+        },
+        {
+          "name": "cbom:priority",
+          "value": "P1"
+        },
+        {
+          "name": "cbom:section",
+          "value": "algorithm-inventory"
+        },
+        {
+          "name": "cbom:file",
+          "value": "lib/ecc/src/hash.js"
+        },
+        {
+          "name": "cbom:repository",
+          "value": "bitshares-js"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "SHA-512",
+      "version": "Node.js crypto (AES-256-GCM / SHA-384 / HKDF-SHA-384)",
+      "description": "FIPS 180-4 legacy hash",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0ff382645f7a573dcf99bcf69cafd6b4374c43bbd2ba4c73d40bd5eb80a2a6be"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cbom:crypto-asset",
+          "value": "true"
+        },
+        {
+          "name": "cbom:algorithm",
+          "value": "SHA-512"
+        },
+        {
+          "name": "cbom:spec",
+          "value": "FIPS 180-4"
+        },
+        {
+          "name": "cbom:role",
+          "value": "legacy hash"
+        },
+        {
+          "name": "cbom:backend",
+          "value": "Node.js crypto (AES-256-GCM / SHA-384 / HKDF-SHA-384)"
+        },
+        {
+          "name": "cbom:kat_status",
+          "value": "PASS"
+        },
+        {
+          "name": "cbom:priority",
+          "value": "P1"
+        },
+        {
+          "name": "cbom:section",
+          "value": "algorithm-inventory"
+        },
+        {
+          "name": "cbom:file",
+          "value": "lib/ecc/src/hash.js"
+        },
+        {
+          "name": "cbom:repository",
+          "value": "bitshares-js"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "RIPEMD-160",
+      "version": "Node.js crypto (AES-256-GCM / SHA-384 / HKDF-SHA-384)",
+      "description": "RFC 2286 legacy hash (addresses)",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0ff382645f7a573dcf99bcf69cafd6b4374c43bbd2ba4c73d40bd5eb80a2a6be"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cbom:crypto-asset",
+          "value": "true"
+        },
+        {
+          "name": "cbom:algorithm",
+          "value": "RIPEMD-160"
+        },
+        {
+          "name": "cbom:spec",
+          "value": "RFC 2286"
+        },
+        {
+          "name": "cbom:role",
+          "value": "legacy hash (addresses)"
+        },
+        {
+          "name": "cbom:backend",
+          "value": "Node.js crypto (AES-256-GCM / SHA-384 / HKDF-SHA-384)"
+        },
+        {
+          "name": "cbom:kat_status",
+          "value": "PASS"
+        },
+        {
+          "name": "cbom:priority",
+          "value": "P1"
+        },
+        {
+          "name": "cbom:section",
+          "value": "algorithm-inventory"
+        },
+        {
+          "name": "cbom:file",
+          "value": "lib/ecc/src/hash.js"
+        },
+        {
+          "name": "cbom:repository",
+          "value": "bitshares-js"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "HMAC-SHA-256",
+      "version": "Node.js crypto (AES-256-GCM / SHA-384 / HKDF-SHA-384)",
+      "description": "RFC 2104 / FIPS 198-1 legacy HMAC",
+      "hashes": [],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cbom:crypto-asset",
+          "value": "true"
+        },
+        {
+          "name": "cbom:algorithm",
+          "value": "HMAC-SHA-256"
+        },
+        {
+          "name": "cbom:spec",
+          "value": "RFC 2104 / FIPS 198-1"
+        },
+        {
+          "name": "cbom:role",
+          "value": "legacy HMAC"
+        },
+        {
+          "name": "cbom:backend",
+          "value": "Node.js crypto (AES-256-GCM / SHA-384 / HKDF-SHA-384)"
+        },
+        {
+          "name": "cbom:kat_status",
+          "value": "PASS"
+        },
+        {
+          "name": "cbom:priority",
+          "value": "P1"
+        },
+        {
+          "name": "cbom:section",
+          "value": "algorithm-inventory"
+        },
+        {
+          "name": "cbom:file",
+          "value": "lib/ecc/src/hmac.js"
+        },
+        {
+          "name": "cbom:repository",
+          "value": "bitshares-js"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "HMAC-SHA-384",
+      "version": "Node.js crypto (AES-256-GCM / SHA-384 / HKDF-SHA-384)",
+      "description": "RFC 2104 / FIPS 198-1 legacy HMAC",
+      "hashes": [],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cbom:crypto-asset",
+          "value": "true"
+        },
+        {
+          "name": "cbom:algorithm",
+          "value": "HMAC-SHA-384"
+        },
+        {
+          "name": "cbom:spec",
+          "value": "RFC 2104 / FIPS 198-1"
+        },
+        {
+          "name": "cbom:role",
+          "value": "legacy HMAC"
+        },
+        {
+          "name": "cbom:backend",
+          "value": "Node.js crypto (AES-256-GCM / SHA-384 / HKDF-SHA-384)"
+        },
+        {
+          "name": "cbom:kat_status",
+          "value": "PASS"
+        },
+        {
+          "name": "cbom:priority",
+          "value": "P1"
+        },
+        {
+          "name": "cbom:section",
+          "value": "algorithm-inventory"
+        },
+        {
+          "name": "cbom:file",
+          "value": "lib/ecc/src/hmac.js"
         },
         {
           "name": "cbom:repository",

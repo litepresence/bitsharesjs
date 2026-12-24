@@ -7,7 +7,10 @@ import assert from "assert";
 // python-bitshares bitsharesbase/pq/brainkey.py (BSIP-138): both SDKs derive
 // byte-identical role_info, mldsa_seed and mlkem_seed for the same
 // brainkey/chain_id/account_index/role. Shared fixture corpus:
-// build/fixtures/BSIP-138-3.3-brainkey-derivation-{owner,active}.json.
+// build/fixtures/BSIP-138-3.3-brainkey-derivation-{owner,active,memo}.json.
+//
+// Values updated after AD-9-096 added per-algorithm labels ("mldsa"/"mlkem")
+// to HKDF info string for domain separation.
 describe("PQ interop matrix — BSIP-138 brainkey (WP-J5 AX-J5)", function () {
     const BRAINKEY = Buffer.from(
         "abandon abandon abandon abandon abandon abandon abandon abandon " +
@@ -27,12 +30,12 @@ describe("PQ interop matrix — BSIP-138 brainkey (WP-J5 AX-J5)", function () {
         );
         assert.equal(
             seeds.mldsaSeed.toString("hex"),
-            "14fedf595d21e51ec6a02858632528506d3a682b819e86bd924c7569e6085766"
+            "9a97d8c7f1cd4aabb26664259e8aacb25e42e24e69cf1b4bc7b362723528dd31"
         );
         assert.equal(
             seeds.mlkemSeed.toString("hex"),
-            "14fedf595d21e51ec6a02858632528506d3a682b819e86bd924c7569e6085766" +
-                "6921e3ec94378ab2c8d3af52e4d68ed54916eadbba74e060b4b3a972391a8511"
+            "124b97a26214f240293d4f8287884de4895295c31bbc707aa6ec5a22bc189d55" +
+                "5b085161e771e245be9c13fe4729c677c083e890fce6c33a5fef55033dcd807e"
         );
     });
 
@@ -44,12 +47,12 @@ describe("PQ interop matrix — BSIP-138 brainkey (WP-J5 AX-J5)", function () {
         );
         assert.equal(
             seeds.mldsaSeed.toString("hex"),
-            "88478a6d9ed812baa8b10566db1efd9c6d80f4921294742a9fc473db596338c8"
+            "b2079c677149e495dd4f309d037634f1509e32103802c86b0696cf5c84ee01dd"
         );
         assert.equal(
             seeds.mlkemSeed.toString("hex"),
-            "88478a6d9ed812baa8b10566db1efd9c6d80f4921294742a9fc473db596338c8" +
-                "437a0ae16e8db98ab337413d552b71825e53497c96170c94d0fd0e29b13540b8"
+            "2086afab824ea56c7fb8cd968c8098d827eabbc8bce727b6f78a06d39a045dea" +
+                "ad7ee57c5bd2cb36f52384aa8d164592ac0e8d95d8888fba9030b662bb83e4c6"
         );
     });
 

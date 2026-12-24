@@ -30,7 +30,7 @@ describe("pqc-ui-kit components (WP-J4 AX-J4)", function () {
             assert.equal(badge.prefix, "BTSMLD");
             assert.equal(badge.isPQ, true);
             assert.equal(badge.kem, false);
-            assert.equal(badge.label, "PQ signing key");
+            assert.equal(badge.label, "PQ signing key (ML-DSA-87)");
             assert.equal(badge.checksumAlgo, "SHA-384");
         });
 
@@ -195,8 +195,10 @@ describe("pqc-ui-kit components (WP-J4 AX-J4)", function () {
 
         it("prices an ML-DSA-87 signature higher", function () {
             const f = feeEstimator();
-            const legacy = f.estimate({variantSignatures: [{type: 0}]});
-            const pq = f.estimate({variantSignatures: [{type: 1}]});
+            // Legacy signature is not a variant signature; use default case (type 99)
+            const legacy = f.estimate({variantSignatures: [{type: 99}]});
+            // ML-DSA-87 is variant signature type 0
+            const pq = f.estimate({variantSignatures: [{type: 0}]});
             assert(
                 pq.bytes > legacy.bytes,
                 "PQ signature should add more bytes"

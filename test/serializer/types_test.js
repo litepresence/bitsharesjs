@@ -182,30 +182,30 @@ describe("types", function () {
         });
     });
 
-    it("defaults to current format and scoped_pq_format switches and restores", function () {
+    it("defaults to legacy format and scoped_pq_format switches and restores", function () {
         const gated = types.pq_gated(types.uint16);
 
-        // Default format is "current": gated fields emit their inner type.
+        // Default format is "legacy": gated fields emit zero bytes.
         assert.equal(
             Convert(gated).toHex(42),
-            "2a00",
-            "default current format serializes inner type"
+            "",
+            "default legacy format emits zero bytes for pq_gated"
         );
 
-        // scoped_pq_format switches to "legacy": emits zero bytes.
-        types.scoped_pq_format("legacy", function () {
+        // scoped_pq_format switches to "current": emits inner type.
+        types.scoped_pq_format("current", function () {
             assert.equal(
                 Convert(gated).toHex(42),
-                "",
-                "legacy format emits zero bytes for pq_gated"
+                "2a00",
+                "current format serializes inner type"
             );
         });
 
-        // Format is restored to current after scoped_pq_format returns.
+        // Format is restored to legacy after scoped_pq_format returns.
         assert.equal(
             Convert(gated).toHex(42),
-            "2a00",
-            "format restored to current after scoped_pq_format"
+            "",
+            "format restored to legacy after scoped_pq_format"
         );
     });
 
@@ -213,46 +213,46 @@ describe("types", function () {
         const gated = types.pq_gated(types.uint16);
 
         assert.throws(function () {
-            types.scoped_pq_format("legacy", function () {
+            types.scoped_pq_format("current", function () {
                 throw new Error("boom");
             });
         }, /boom/);
 
-        // Format restored despite exception (back to current default)
+        // Format restored despite exception (back to legacy default)
         assert.equal(
             Convert(gated).toHex(42),
-            "2a00",
-            "format restored to current after exception in scoped_pq_format"
+            "",
+            "format restored to legacy after exception in scoped_pq_format"
         );
     });
 
     it("scoped_pq_format supports nested scopes", function () {
         const gated = types.pq_gated(types.uint16);
 
-        types.scoped_pq_format("legacy", function () {
+        types.scoped_pq_format("current", function () {
             assert.equal(
                 Convert(gated).toHex(42),
-                "",
-                "outer legacy scope: zero bytes"
+                "2a00",
+                "outer current scope: serializes inner type"
             );
-            types.scoped_pq_format("current", function () {
+            types.scoped_pq_format("legacy", function () {
                 assert.equal(
                     Convert(gated).toHex(42),
-                    "2a00",
-                    "inner current scope: serializes inner type"
+                    "",
+                    "inner legacy scope: zero bytes"
                 );
             });
             assert.equal(
                 Convert(gated).toHex(42),
-                "",
-                "back to outer legacy scope: zero bytes"
+                "2a00",
+                "back to outer current scope: serializes inner type"
             );
         });
 
         assert.equal(
             Convert(gated).toHex(42),
-            "2a00",
-            "fully restored to current default after nested scopes"
+            "",
+            "fully restored to legacy default after nested scopes"
         );
     });
 
@@ -260,27 +260,27 @@ describe("types", function () {
         const gated = types.pq_gated(types.uint16);
         const tick = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-        const legacyTask = types.scoped_pq_format("legacy", async function () {
-            await tick(5);
-            const first = Convert(gated).toHex(42);
-            await tick(20);
-            return [first, Convert(gated).toHex(43)];
-        });
         const currentTask = types.scoped_pq_format("current", async function () {
             await tick(10);
             const first = Convert(gated).toHex(42);
             await tick(20);
             return [first, Convert(gated).toHex(43)];
         });
+        const legacyTask = types.scoped_pq_format("legacy", async function () {
+            await tick(5);
+            const first = Convert(gated).toHex(42);
+            await tick(20);
+            return [first, Convert(gated).toHex(43)];
+        });
 
-        const [legacyResult, currentResult] = await Promise.all([
-            legacyTask,
+        const [currentResult, legacyResult] = await Promise.all([
             currentTask,
+            legacyTask,
         ]);
-        assert.deepEqual(legacyResult, ["", ""]);
         assert.deepEqual(currentResult, ["2a00", "2b00"]);
-        // Outside both scopes the default current format is intact.
-        assert.equal(Convert(gated).toHex(99), "6300");
+        assert.deepEqual(legacyResult, ["", ""]);
+        // Outside both scopes the default legacy format is intact.
+        assert.equal(Convert(gated).toHex(99), "");
     });
 });
 

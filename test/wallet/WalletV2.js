@@ -9,13 +9,16 @@ import assert from "assert";
 import fs from "fs";
 import os from "os";
 import path from "path";
+import { PublicKeyVariant } from "../../lib/ecc";
 
 const TEST_WIF = "5KQwrPbwdL6PhXujxW37FSSQZ1JiwsST4cqQzDeyXtP79zkvFD3";
 const TEST_WIF_2 = "5KCBDTcyDqzsqehcb52tW5nU6pXife6V2rX9Yf7c3saYSzbDZ5W";
 
 // Throwaway PQ public keys used only as key identifiers in the wallet.
-const TEST_PUBKEY = "BTSMLD7" + Buffer.alloc(2585, 0x11).toString("hex");
-const TEST_PUBKEY_2 = "BTSMLD7" + Buffer.alloc(2585, 0x22).toString("hex");
+const TEST_PUBKEY_VAR = new PublicKeyVariant(0, Buffer.alloc(2592, 0x11));
+const TEST_PUBKEY = TEST_PUBKEY_VAR.toPublicKeyString();
+const TEST_PUBKEY_2_VAR = new PublicKeyVariant(0, Buffer.alloc(2592, 0x22));
+const TEST_PUBKEY_2 = TEST_PUBKEY_2_VAR.toPublicKeyString();
 
 class MockV1Store {
     constructor(keys) {
@@ -120,5 +123,41 @@ describe("Wallet v2 (WP-J3 AX-J3, Section 7.2)", function () {
         assert.equal(w.locked, false);
         assert.equal(w.getPrivateKey(TEST_PUBKEY), TEST_WIF);
         assert.equal(w.getPrivateKey(TEST_PUBKEY_2), TEST_WIF_2);
+    });
+
+    it("import_pq_memo_key / export_pq_memo_key round trip", async function () {
+        const p = walletPath("wallet-pq.json");
+        const w = await WalletV2.create("correct passphrase", p);
+
+        // import a PQ memo key
+        const imported = w.importKey(TEST_PUBKEY, "1.2.123");
+        assert.equal(imported.public_key, TEST_PUBKEY);
+        assert.equal(imported.account, "1.2.123");
+        assert.equal(imported.is_mine, true);
+
+        // export the same key
+        const exported = w.export_pq_memo_key(TEST_PUBKEY);
+        assert.equal(exported, TEST_PUBKEY);
+
+        // snake_case alias
+        const exported2 = w.export_key(TEST_PUBKEY);
+        assert.equal(exported2, TEST_PUBKEY);
+
+        // key is listed in getPqMemoKeys
+        assert.ok(w.getPqMemoKeys().includes(TEST_PUBKEY));
+
+        // isMinePqMemoKey returns true
+        assert.ok(w.isMinePqMemoKey(TEST_PUBKEY));
+
+        // getPqMemoKeyAccount returns the account
+        assert.equal(w.getPqMemoKeyAccount(TEST_PUBKEY), "1.2.123");
+    });
+
+    it("export_pq_memo_key throws for unimported key", async function () {
+        const p = walletPath("wallet-pq2.json");
+        const w = await WalletV2.create("correct passphrase", p);
+
+        assert.throws(() => w.export_pq_memo_key(TEST_PUBKEY), WalletV2Error);
+        assert.throws(() => w.export_key(TEST_PUBKEY), WalletV2Error);
     });
 });

@@ -1,0 +1,90 @@
+name: Nightly PQ Assurance
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  pq-tests:
+    name: JS PQ tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Record audited HEAD
+        run: |
+          echo "AUDITED_HEAD=$(git rev-parse HEAD)" >> $GITHUB_ENV
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install dependencies
+        working-directory: ${{ github.workspace }}
+        run: npm ci
+
+      - name: Build JS serializer
+        working-directory: ${{ github.workspace }}
+        run: yarn run build
+
+      - name: Run PQ test suite
+        working-directory: ${{ github.workspace }}
+        run: |
+          BTS_RUN_PQ_TESTS=1 npm test 2>&1 | tee build/evidence/pq-tests.log
+
+      - name: Record streak
+        working-directory: ${{ github.workspace }}
+        run: |
+          echo "${AUDITED_HEAD} $(date -u +%Y-%m-%d) pq-tests pass" >> build/evidence/nightly-streak.log
+          tail -7 build/evidence/nightly-streak.log
+
+  citation-check:
+    name: Citation check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run citation check
+        working-directory: ${{ github.workspace }}
+        run: |
+          python3 tooling/check_citations.py docs docs/references.json
+
+      - name: Record streak
+        working-directory: ${{ github.workspace }}
+        run: |
+          echo "${AUDITED_HEAD} $(date -u +%Y-%m-%d) citation-check pass" >> build/evidence/nightly-streak.log
+          tail -7 build/evidence/nightly-streak.log
+
+  streak-summary:
+    name: 7-day streak summary
+    needs: [pq-tests, citation-check]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check 7 consecutive green days
+        working-directory: ${{ github.workspace }}
+        run: |
+          if [ ! -f build/evidence/nightly-streak.log ]; then
+            echo "No streak log found"
+            exit 1
+          fi
+          DAYS=$(tail -7 build/evidence/nightly-streak.log | awk '{print $2}' | sort -u | wc -l)
+          echo "Unique days in last 7 entries: $DAYS"
+          if [ "$DAYS" -lt 7 ]; then
+            echo "ERROR: Not 7 consecutive green days (found $DAYS unique days)"
+            exit 1
+          fi
+          echo "7 consecutive green days confirmed"

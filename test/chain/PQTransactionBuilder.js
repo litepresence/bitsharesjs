@@ -208,6 +208,54 @@ describe("PQTransactionBuilder", function () {
         });
     });
 
+    describe("BLOCKER-8: broadcast includes PQ signatures", function () {
+        it("serializes pq_signatures as [type, key_ref, sig] arrays under current format", function () {
+            const builder = new TransactionBuilder();
+            builder.expiration = 1600000000;
+            builder.ref_block_num = 1;
+            builder.ref_block_prefix = 0x01020304;
+            builder.operations = [[0, {amount: {amount: 0, asset_id: 0}, fee: {amount: 0, asset_id: 0}, from: "1.2.0", to: "1.2.1"}]];
+
+            const sig = new (require("../../lib/ecc/src/SignatureVariant").default)(
+                0,
+                Buffer.alloc(32, 0x42),
+                Buffer.alloc(4627, 0x05)
+            );
+            builder.add_pq_signature(sig);
+
+            const tr_object = types.scoped_pq_format("current", () =>
+                builder.serialize()
+            );
+
+            assert.ok(tr_object.pq_signatures, "pq_signatures should be present");
+            assert.equal(tr_object.pq_signatures.length, 1);
+            const [type, key_ref, sig_bytes] = tr_object.pq_signatures[0];
+            assert.equal(type, 0);
+            assert.deepEqual(Buffer.from(key_ref), Buffer.alloc(32, 0x42));
+            assert.deepEqual(Buffer.from(sig_bytes), Buffer.alloc(4627, 0x05));
+        });
+
+        it("legacy format returns raw SignatureVariant objects (no wire conversion)", function () {
+            const builder = new TransactionBuilder();
+            builder.expiration = 1600000000;
+            builder.ref_block_num = 1;
+            builder.ref_block_prefix = 0x01020304;
+            builder.operations = [[0, {amount: {amount: 0, asset_id: 0}, fee: {amount: 0, asset_id: 0}, from: "1.2.0", to: "1.2.1"}]];
+
+            const sig = new (require("../../lib/ecc/src/SignatureVariant").default)(
+                0,
+                Buffer.alloc(32, 0x42),
+                Buffer.alloc(4627, 0x05)
+            );
+            builder.add_pq_signature(sig);
+
+            const tr_object = builder.serialize();
+            assert.ok(tr_object.pq_signatures);
+            assert.equal(tr_object.pq_signatures.length, 1);
+            assert.ok(tr_object.pq_signatures[0] instanceof require("../../lib/ecc/src/SignatureVariant").default);
+        });
+    });
+
     describe("buildPqKeyAuths", function () {
         const mldsaKey = PublicKeyVariant.fromObject([
             0,

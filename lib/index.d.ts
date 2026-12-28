@@ -516,7 +516,7 @@ export class ChainStore {
 export class TransactionBuilder {
     constructor();
     add_type_operation(operation: any): void;
-    add_signer(signer: any, permissions: any): void;
+    add_signer(signer: any, permissions: any, pqKeyMaterial?: { pqPrivateKey: Buffer; pqKeyRef: Buffer }): void;
     set_required_fees(): Promise<void>;
     sign(private_key: PrivateKey): Promise<void>;
     serialize(): any;

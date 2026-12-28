@@ -84,7 +84,7 @@ describe("core/JS wire corpus interop (AX-J1)", function () {
                                 account_auths: [],
                                 key_auths: [],
                                 address_auths: [],
-                                pq_key_auths: [[[0, Buffer.alloc(32, 0x42)], 1]],
+                                pq_key_auths: c.fields.pq_key_auths,
                             })
                         );
                         break;

@@ -1,4 +1,4 @@
-import {brainKeyPq} from "../../lib/ecc";
+import {brainKeyPq, key, brainKey} from "../../lib/ecc";
 import assert from "assert";
 
 // Interop-matrix evidence for AX-J5 (WP-J5 ship gate).
@@ -74,5 +74,38 @@ describe("PQ interop matrix — BSIP-138 brainkey (WP-J5 AX-J5)", function () {
         assert.equal(memo.mldsaSeed.length, 32);
         assert.equal(memo.mlkemSeed.length, 64);
         assert.notDeepEqual(memo.mldsaSeed, owner.mldsaSeed);
+    });
+
+    // EVID-4 / AX-R16: NFC and NFD forms of the same brainkey derive
+    // identical seeds across C++, JS, and Python.
+    it("NFC and NFD brainkey inputs derive identical seeds", function () {
+        const tail =
+            " ALPHA BRAVO CHARLIE DELTA ECHO FOXTROT GOLF HOTEL INDIA " +
+            "JULIET KILO LIMA MIKE NOVEMBER OSCAR";
+        const nfc = Buffer.from("CAF\u00c9" + tail, "utf8");
+        const nfd = Buffer.from("CAFE\u0301" + tail, "utf8");
+        assert.notDeepEqual(nfc, nfd);
+
+        const a = brainKeyPq.derivePqSeeds(nfc, CHAIN_ID, 0, "owner");
+        const b = brainKeyPq.derivePqSeeds(nfd, CHAIN_ID, 0, "owner");
+        assert.equal(
+            a.mldsaSeed.toString("hex"),
+            "abdaec390a300715fa375dabc40a7516246808d473a17fd42eaa159a15d3e72b"
+        );
+        assert.equal(
+            a.mlkemSeed.toString("hex"),
+            "2bb228c1045d74208c119f61e0dd270f95aa439bc667b74ac5c480ea17970d1e" +
+                "264b0b4dbd4efe85415d67d9c99cb401ac95f32fcdae199c94049947d768edd7"
+        );
+        assert.deepEqual(a, b);
+
+        assert.equal(
+            key.normalize_brainKey("CAFE\u0301  ALPHA"),
+            "CAF\u00c9 ALPHA"
+        );
+        assert.equal(
+            brainKey("CAFE\u0301\tALPHA"),
+            "CAF\u00c9 ALPHA"
+        );
     });
 });

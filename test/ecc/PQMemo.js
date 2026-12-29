@@ -206,7 +206,7 @@ describe("PQ crypto (WP-J2 AX-J2)", function () {
             );
         });
 
-        it("raw payload embeds the 33 zero-byte sender classical pubkey", async function () {
+        it("raw payload is canonical flat (BSIP-139): version || sender_ek || kem_ct || nonce || ct_and_tag", async function () {
             const {ek: recipientEk} = await pq.mlkem1024Keygen();
             const message = Buffer.from("raw layout", "utf8");
             const nonce = Buffer.alloc(12, 0x24);
@@ -214,19 +214,29 @@ describe("PQ crypto (WP-J2 AX-J2)", function () {
                 nonce,
             });
 
-            // version(1) || from_ek(1568) || ct(1568) ||
-            // sender_classical_pub(33) || nonce(12) || ct_and_tag(4+len+16)
+            // version(1) || sender_ek(1568) || kem_ct(1568) || nonce(12) || ct_and_tag(var)
+            // NO sender_classical_pub, NO key_ids on the wire.
+            const expectedLen = 1 + 1568 + 1568 + 12 + 4 + message.length + 16;
             assert.equal(
                 raw.length,
-                1 + 1568 + 1568 + 33 + 12 + 4 + message.length + 16
+                expectedLen,
+                "raw payload must be canonical flat length (no 33-byte classical pub, no 64-byte key IDs)"
             );
             assert.equal(raw[0], pqMemo.PQ_MEMO_VERSION);
+            // Nonce sits immediately after kem_ct at offset 1+1568+1568 = 3137.
+            // If a 33-byte sender_classical_pub were present, nonce would start at 3170.
             assert.deepEqual(
-                raw.subarray(3137, 3170),
-                Buffer.alloc(33, 0),
-                "sender_classical_pub is 33 zero bytes in pure-PQ mode"
+                raw.subarray(3137, 3149),
+                nonce,
+                "nonce is at offset 3137 (right after kem_ct), confirming no sender_classical_pub on wire"
             );
-            assert.deepEqual(raw.subarray(3170, 3182), nonce);
+            // ct_and_tag starts right after nonce at offset 3149.
+            const ctAndTag = raw.subarray(3149);
+            assert.equal(
+                ctAndTag.length,
+                4 + message.length + 16,
+                "ct_and_tag = checksum(4) + plaintext + GCM tag(16)"
+            );
         });
     });
 });

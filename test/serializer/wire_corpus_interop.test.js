@@ -95,7 +95,7 @@ describe("core/JS wire corpus interop (AX-J1)", function () {
                                 account: 3,
                                 owner: null,
                                 active: null,
-                                new_memo_key: [0, PQ_KEM_KEY],
+                                new_memo_key: [c.fields.new_memo_key.tag, hexToBuf(c.fields.new_memo_key.data)],
                                 migrate_address_auths: false,
                                 address_keys: [],
                             })
@@ -108,7 +108,7 @@ describe("core/JS wire corpus interop (AX-J1)", function () {
                                 amount: {amount: c.fields.amount.amount, asset_id: c.fields.amount.asset_id},
                                 inputs: [],
                                 to: 3,
-                                pq_memo_key: [0, PQ_KEM_KEY],
+                                pq_memo_key: [c.fields.pq_memo_key.tag, hexToBuf(c.fields.pq_memo_key.data)],
                                 blinding_factor: Buffer.alloc(32),
                             })
                         );

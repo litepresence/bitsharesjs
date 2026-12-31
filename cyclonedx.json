@@ -3,7 +3,7 @@
   "specVersion": "1.6",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-25T00:00:00Z",
+    "timestamp": "2026-12-31T00:00:00Z",
     "tools": [
       {
         "name": "generate_cbom.py",
@@ -26,7 +26,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "69a2ef86c702af322f4def4683aa1c99e3bf3a31c05f0e5c1ca440571852b04e"
+          "content": "1d0264510fcda8c3d8b013d3f6af1661501e1757aa79f109370ab8c5dfd3d0f7"
         }
       ],
       "licenses": [
@@ -101,7 +101,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "69a2ef86c702af322f4def4683aa1c99e3bf3a31c05f0e5c1ca440571852b04e"
+          "content": "1d0264510fcda8c3d8b013d3f6af1661501e1757aa79f109370ab8c5dfd3d0f7"
         }
       ],
       "licenses": [
@@ -176,7 +176,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "69a2ef86c702af322f4def4683aa1c99e3bf3a31c05f0e5c1ca440571852b04e"
+          "content": "1d0264510fcda8c3d8b013d3f6af1661501e1757aa79f109370ab8c5dfd3d0f7"
         }
       ],
       "licenses": [
@@ -247,7 +247,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "69a2ef86c702af322f4def4683aa1c99e3bf3a31c05f0e5c1ca440571852b04e"
+          "content": "1d0264510fcda8c3d8b013d3f6af1661501e1757aa79f109370ab8c5dfd3d0f7"
         }
       ],
       "licenses": [
@@ -318,7 +318,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "69a2ef86c702af322f4def4683aa1c99e3bf3a31c05f0e5c1ca440571852b04e"
+          "content": "1d0264510fcda8c3d8b013d3f6af1661501e1757aa79f109370ab8c5dfd3d0f7"
         }
       ],
       "licenses": [
@@ -397,7 +397,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "29f755af6227a443d648c03178505afd9341eee9abc8078c9755bb8e21fae8e8"
+          "content": "82d0bd283e028eeb8cb9266bbf2ed8528ff0f31575f4ea79ade560bd3edfa0fb"
         }
       ],
       "licenses": [
@@ -531,7 +531,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "29f755af6227a443d648c03178505afd9341eee9abc8078c9755bb8e21fae8e8"
+          "content": "82d0bd283e028eeb8cb9266bbf2ed8528ff0f31575f4ea79ade560bd3edfa0fb"
         }
       ],
       "licenses": [
@@ -661,7 +661,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "69a2ef86c702af322f4def4683aa1c99e3bf3a31c05f0e5c1ca440571852b04e"
+          "content": "1d0264510fcda8c3d8b013d3f6af1661501e1757aa79f109370ab8c5dfd3d0f7"
         }
       ],
       "licenses": [
@@ -833,7 +833,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "69a2ef86c702af322f4def4683aa1c99e3bf3a31c05f0e5c1ca440571852b04e"
+          "content": "1d0264510fcda8c3d8b013d3f6af1661501e1757aa79f109370ab8c5dfd3d0f7"
         }
       ],
       "licenses": [

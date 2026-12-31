@@ -19,9 +19,14 @@ describe("core/JS wire corpus interop (AX-J1)", function () {
         return Buffer.from(hex, "hex");
     }
 
-    // Helper: build a public_key_type from 33 bytes of 0x42
-    function testPublicKey() {
-        return {0: Buffer.alloc(33, 0x42)};
+    // Helper: build a legacy public_key_type from 33 bytes of 0x42 (for legacy format cases)
+    function testLegacyPublicKey() {
+        return Buffer.alloc(33, 0x42);
+    }
+
+    // Helper: build a PQ public_key_variant (tag 0 = ML-DSA-87)
+    function testPQPublicKey() {
+        return [0, Buffer.alloc(2592, 0x42)];
     }
 
     cases.forEach((c) => {
@@ -57,17 +62,17 @@ describe("core/JS wire corpus interop (AX-J1)", function () {
                                 owner: {
                                     weight_threshold: 1,
                                     account_auths: [],
-                                    key_auths: [[testPublicKey(), 1]],
+                                    key_auths: [[testLegacyPublicKey(), 1]],
                                     address_auths: [],
                                 },
                                 active: {
                                     weight_threshold: 1,
                                     account_auths: [],
-                                    key_auths: [[testPublicKey(), 1]],
+                                    key_auths: [[testLegacyPublicKey(), 1]],
                                     address_auths: [],
                                 },
                                 options: {
-                                    memo_key: testPublicKey(),
+                                    memo_key: testLegacyPublicKey(),
                                     voting_account: 5,
                                     num_witness: 0,
                                     num_committee: 0,
@@ -85,7 +90,7 @@ describe("core/JS wire corpus interop (AX-J1)", function () {
                                 owner: null,
                                 active: null,
                                 new_options: {
-                                    memo_key: testPublicKey(),
+                                    memo_key: testLegacyPublicKey(),
                                     voting_account: 5,
                                     num_witness: 0,
                                     num_committee: 0,
@@ -100,18 +105,19 @@ describe("core/JS wire corpus interop (AX-J1)", function () {
                             ops.witness_update.toHex({
                                 fee: {amount: c.fields.fee.amount, asset_id: c.fields.fee.asset_id},
                                 witness_account: c.fields.witness_account,
-                                new_key: testPublicKey(),
+                                new_key: testLegacyPublicKey(),
                                 extensions: [],
                             })
                         );
                         break;
+                    case "authority":
                         hex = types.scoped_pq_format("current", () =>
                             ops.authority.toHex({
                                 weight_threshold: c.fields.weight_threshold,
                                 account_auths: [],
                                 key_auths: [],
                                 address_auths: [],
-                                pq_key_auths: c.fields.pq_key_auths,
+                                pq_key_auths: c.fields.pq_key_auths.map((k) => [k[0], k[1]]),
                             })
                         );
                         break;
@@ -167,7 +173,7 @@ describe("core/JS wire corpus interop (AX-J1)", function () {
                         break;
                     case "pq_public_key_type":
                         hex = types.scoped_pq_format("current", () =>
-                            ops.pq_public_key_type.toHex({
+                            types.pq_public_key_type.toHex({
                                 tag: c.fields.tag,
                                 data: hexToBuf(c.fields.data),
                             })
@@ -175,7 +181,7 @@ describe("core/JS wire corpus interop (AX-J1)", function () {
                         break;
                     case "pq_signature_type":
                         hex = types.scoped_pq_format("current", () =>
-                            ops.pq_signature_type.toHex({
+                            types.pq_signature_type.toHex({
                                 tag: c.fields.tag,
                                 key_ref: hexToBuf(c.fields.key_ref),
                                 sig: hexToBuf(c.fields.sig),

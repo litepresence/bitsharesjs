@@ -2,9 +2,9 @@ name: CI
 
 on:
     push:
-        branches: [develop, js/pq0-modernize]
+        branches: [post-quantum-bitshares]
     pull_request:
-        branches: [develop]
+        branches: [post-quantum-bitshares]
 
 permissions:
     id-token: write   # required to sign npm provenance attestations via OIDC

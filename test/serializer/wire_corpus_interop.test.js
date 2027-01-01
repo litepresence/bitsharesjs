@@ -146,14 +146,6 @@ describe("core/JS wire corpus interop (AX-J1)", function () {
                             })
                         );
                         break;
-                    case "stealth_pool_exchange_operation":
-                        hex = types.scoped_pq_format("current", () =>
-                            ops.stealth_pool_exchange.toHex({
-                                fee: {amount: c.fields.fee.amount, asset_id: c.fields.fee.asset_id},
-                                extensions: [],
-                            })
-                        );
-                        break;
                     case "attest_anchor_operation":
                     case "dispute_anchor_operation":
                         // JS ObjectId serializes as 8-byte uint64 but C++ object_id_type

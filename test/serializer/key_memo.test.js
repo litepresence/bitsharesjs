@@ -34,7 +34,7 @@ describe("key_memo_data (WP-F1)", function () {
         assert.equal(parsed.aead_ct.length, 3);
     });
 
-    it("produces wire layout matching fc::raw::pack (varint prefix on aead_ct)", function () {
+    it("produces wire layout matching fc::raw::pack (varint prefix on all vectors)", function () {
         const hex = Convert(key_memo_data).toHex(validMemo);
         const buf = Buffer.from(hex, "hex");
 
@@ -44,34 +44,43 @@ describe("key_memo_data (WP-F1)", function () {
         // recipient_kem: tag(1) + data(1568) = 1569 bytes starting at offset 1
         assert.equal(buf[1], 0); // ML-KEM-1024 tag
 
-        // sender_ek starts at offset 1 + 1 + 1568 = 1570
-        const senderEkStart = 1570;
+        // sender_ek: varint32(1568) = 2 bytes (0xA0 0x0C) + 1568 data
+        // starts at offset 1 + 1569 = 1570
+        const senderEkVarintStart = 1570;
+        assert.equal(buf[senderEkVarintStart], 0xa0); // varint byte 1
+        assert.equal(buf[senderEkVarintStart + 1], 0x0c); // varint byte 2
+        const senderEkStart = 1572;
         for (let i = 0; i < 1568; i++) {
             assert.equal(buf[senderEkStart + i], 0x43);
         }
 
-        // kem_ct starts at offset 1570 + 1568 = 3138
-        const kemCtStart = 3138;
+        // kem_ct: varint32(1568) = 2 bytes + 1568 data
+        // starts at offset 1572 + 1568 = 3140
+        const kemCtVarintStart = 3140;
+        assert.equal(buf[kemCtVarintStart], 0xa0);
+        assert.equal(buf[kemCtVarintStart + 1], 0x0c);
+        const kemCtStart = 3142;
         for (let i = 0; i < 1568; i++) {
             assert.equal(buf[kemCtStart + i], 0x44);
         }
 
-        // nonce starts at offset 3138 + 1568 = 4706
-        const nonceStart = 4706;
+        // nonce: exact 12 bytes at offset 3142 + 1568 = 4710
+        const nonceStart = 4710;
         for (let i = 0; i < 12; i++) {
             assert.equal(buf[nonceStart + i], 0x45);
         }
 
-        // aead_ct: varint32 length prefix (1 byte for small values) + data
-        const aeadLenPos = 4718;
-        assert.equal(buf[aeadLenPos], 3); // varint = 3 bytes
-        const aeadDataStart = 4719;
-        assert.equal(buf[aeadDataStart], 0x46);
-        assert.equal(buf[aeadDataStart + 1], 0x47);
-        assert.equal(buf[aeadDataStart + 2], 0x48);
+        // aead_ct: varint32(3) = 1 byte (0x03) + 3 data bytes
+        // starts at offset 4710 + 12 = 4722
+        const aeadVarintStart = 4722;
+        assert.equal(buf[aeadVarintStart], 0x03);
+        const aeadStart = 4723;
+        assert.equal(buf[aeadStart], 0x46);
+        assert.equal(buf[aeadStart + 1], 0x47);
+        assert.equal(buf[aeadStart + 2], 0x48);
 
-        // Total: 1 + 1569 + 1568 + 1568 + 12 + 1(varint) + 3 = 4722
-        assert.equal(buf.length, 4722);
+        // Total: 1 + 1569 + 2 + 1568 + 2 + 1568 + 12 + 1 + 3 = 4726
+        assert.equal(buf.length, 4726);
     });
 
     it("optional(key_memo_data) serializes as 0x00 when absent", function () {
